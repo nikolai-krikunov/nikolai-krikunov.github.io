@@ -131,3 +131,25 @@ test('the approved family crop and AI colorization credit appear only on the fiv
  fs.unlinkSync(target)
  assert.throws(()=>verify(dir,db,cfg.base),/Пропущен портрет/)
 })
+
+test('an organization site uses the domain root for documents, translations and the sitemap',()=>{
+ const dir=root+'/organization'
+ const settings={...cfg.settings,repository:'example.github.io',email:'b64:'+Buffer.from('in box@example.org').toString('base64')}
+ const location=pagesLocation(settings)
+ assert.equal(location.base,'/')
+ const count=build(releaseFixture(),dir,{settings,...location,indexable:true})
+ const origin='https://example.github.io'
+ const map=read(dir+'/sitemap.xml')
+ assert.equal((map.match(/<loc>/g)||[]).length,count-2)
+ assert(!map.includes('404.html')&&!map.includes('email.html')&&!map.includes(origin+'/example.github.io/'))
+ assert.equal(read(dir+'/robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
+ for(const l of languages){
+  const url=origin+'/'+l+'/biography/'
+  assert(map.includes('<loc>'+url+'</loc>'))
+  const bio=read(dir+'/'+l+'/biography/index.html')
+  assert(bio.includes('rel="canonical" href="'+url+'"'))
+  for(const t of languages)assert(bio.includes('hreflang="'+t+'" href="'+origin+'/'+t+'/biography/"'))
+  assert(read(dir+'/404.html').includes('href="/'+l+'/biography/"'))
+ }
+ for(const page of ['email.html','404.html'])assert(read(dir+'/'+page).includes('content="noindex,nofollow"'))
+})

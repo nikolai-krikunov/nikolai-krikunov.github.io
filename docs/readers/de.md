@@ -10,7 +10,7 @@ Denis, ein Enkel von Nikolai Iwanowitsch Krikunow, betreut dieses Archiv. Er sam
 
 ## So erreichen Sie Denis
 
-[E-Mail-Adresse anzeigen](https://deniscreamer.github.io/nikolai-krikunov/email.html#de)
+[E-Mail-Adresse anzeigen](https://nikolai-krikunov.github.io/email.html#de)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -55,4 +55,4 @@ Auf Ihrer Website können Sie das Archiv oder einzelne Personenprofile, Arbeiten
 
 Das Familienarchiv von Nikolai Iwanowitsch Krikunow dokumentiert seine Erfindungen zur Luftüberwachung in der chemischen Industrie und die Arbeit mit seinen Kollegen.
 
-[Biografie und Dokumente](https://deniscreamer.github.io/nikolai-krikunov/de/biography/) · [Kontakt zur Familie](https://deniscreamer.github.io/nikolai-krikunov/de/contact/) · [Zum Archiv beitragen](https://deniscreamer.github.io/nikolai-krikunov/de/contribute/) · [Korrektur vorschlagen](https://deniscreamer.github.io/nikolai-krikunov/de/corrections/)
+[Biografie und Dokumente](https://nikolai-krikunov.github.io/de/biography/) · [Kontakt zur Familie](https://nikolai-krikunov.github.io/de/contact/) · [Zum Archiv beitragen](https://nikolai-krikunov.github.io/de/contribute/) · [Korrektur vorschlagen](https://nikolai-krikunov.github.io/de/corrections/)

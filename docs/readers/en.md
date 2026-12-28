@@ -10,7 +10,7 @@ Denis, the grandson of Nikolai Ivanovich Krikunov, maintains this archive. He co
 
 ## How to reach Denis
 
-[Show email address](https://deniscreamer.github.io/nikolai-krikunov/email.html#en)
+[Show email address](https://nikolai-krikunov.github.io/email.html#en)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -55,4 +55,4 @@ Your website can link to the archive, individual profiles, works or sources.
 
 The family archive of Nikolai Ivanovich Krikunov documents his inventions for air monitoring in chemical plants and his work with fellow researchers.
 
-[Biography and documents](https://deniscreamer.github.io/nikolai-krikunov/en/biography/) · [Contact the family](https://deniscreamer.github.io/nikolai-krikunov/en/contact/) · [How to contribute](https://deniscreamer.github.io/nikolai-krikunov/en/contribute/) · [Suggest a correction](https://deniscreamer.github.io/nikolai-krikunov/en/corrections/)
+[Biography and documents](https://nikolai-krikunov.github.io/en/biography/) · [Contact the family](https://nikolai-krikunov.github.io/en/contact/) · [How to contribute](https://nikolai-krikunov.github.io/en/contribute/) · [Suggest a correction](https://nikolai-krikunov.github.io/en/corrections/)

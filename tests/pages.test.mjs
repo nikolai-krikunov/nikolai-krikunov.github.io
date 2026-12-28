@@ -49,6 +49,9 @@ test('Pages artifact rejects hidden paths, empty directories and both types of l
 test('Pages has a single manual workflow with build checks before upload',()=>{
  assert.deepEqual(fs.readdirSync('.github/workflows'),['pages.yml'])
  const workflow=read('.github/workflows/pages.yml')
+ const {githubOwner,repository}=JSON.parse(read('site/publication.json'))
+ const guards=[...workflow.matchAll(/github\.repository == '([^']+)'/g)].map(m=>m[1])
+ assert.deepEqual(guards,Array(2).fill(githubOwner+'/'+repository))
  assert.match(workflow,/^on:\n  workflow_dispatch:/m)
  assert.match(workflow,/default: check/)
  assert.equal((workflow.match(/github\.ref == 'refs\/heads\/main'/g)||[]).length,2)

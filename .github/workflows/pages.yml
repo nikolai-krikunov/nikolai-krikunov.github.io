@@ -23,7 +23,7 @@ jobs:
   build:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      github.repository == 'deniscreamer/nikolai-krikunov' &&
+      github.repository == 'nikolai-krikunov/nikolai-krikunov.github.io' &&
       github.ref == 'refs/heads/main' &&
       (inputs.mode == 'check' || inputs.mode == 'publish')
     runs-on: ubuntu-24.04
@@ -67,7 +67,7 @@ jobs:
     if: >-
       needs.build.result == 'success' &&
       github.event_name == 'workflow_dispatch' &&
-      github.repository == 'deniscreamer/nikolai-krikunov' &&
+      github.repository == 'nikolai-krikunov/nikolai-krikunov.github.io' &&
       github.ref == 'refs/heads/main' &&
       inputs.mode == 'publish'
     runs-on: ubuntu-24.04

@@ -10,7 +10,7 @@ Denis, nieto de Nikolái Ivánovich Krikunov, está a cargo de este archivo. Re�
 
 ## Cómo contactar con Denis
 
-[Mostrar el correo electrónico](https://deniscreamer.github.io/nikolai-krikunov/email.html#es)
+[Mostrar el correo electrónico](https://nikolai-krikunov.github.io/email.html#es)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -55,4 +55,4 @@ Desde su web puede enlazar al archivo o a perfiles, trabajos y fuentes concretas
 
 El archivo familiar de Nikolái Ivánovich Krikunov documenta sus inventos para el control del aire en la industria química y su labor con otros investigadores.
 
-[Biografía y documentos](https://deniscreamer.github.io/nikolai-krikunov/es/biography/) · [Contactar con la familia](https://deniscreamer.github.io/nikolai-krikunov/es/contact/) · [Cómo colaborar](https://deniscreamer.github.io/nikolai-krikunov/es/contribute/) · [Proponer una corrección](https://deniscreamer.github.io/nikolai-krikunov/es/corrections/)
+[Biografía y documentos](https://nikolai-krikunov.github.io/es/biography/) · [Contactar con la familia](https://nikolai-krikunov.github.io/es/contact/) · [Cómo colaborar](https://nikolai-krikunov.github.io/es/contribute/) · [Proponer una corrección](https://nikolai-krikunov.github.io/es/corrections/)

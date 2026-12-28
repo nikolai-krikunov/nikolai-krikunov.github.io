@@ -1,8 +1,10 @@
 # Николай Иванович Крикунов
 
+Сайт готовится к запуску. Пока его ссылки неактивны, [биографию на пяти языках](docs/index/languages.md) и [документы](docs/index/media.md) можно читать здесь, на GitHub.
+
 <!-- pages:start -->
-[Николай Крикунов · сайт архива](https://deniscreamer.github.io/nikolai-krikunov/)
-[Русский](https://deniscreamer.github.io/nikolai-krikunov/ru/biography/) · [English](https://deniscreamer.github.io/nikolai-krikunov/en/biography/) · [日本語](https://deniscreamer.github.io/nikolai-krikunov/ja/biography/) · [Deutsch](https://deniscreamer.github.io/nikolai-krikunov/de/biography/) · [Español](https://deniscreamer.github.io/nikolai-krikunov/es/biography/)
+[Николай Крикунов · сайт архива](https://nikolai-krikunov.github.io/)
+[Русский](https://nikolai-krikunov.github.io/ru/biography/) · [English](https://nikolai-krikunov.github.io/en/biography/) · [日本語](https://nikolai-krikunov.github.io/ja/biography/) · [Deutsch](https://nikolai-krikunov.github.io/de/biography/) · [Español](https://nikolai-krikunov.github.io/es/biography/)
 <!-- pages:end -->
 
 [Deutsch · Mitmachen und Kontakt](docs/readers/de.md) · [English · Contribute](docs/readers/en.md) · [Русский · Дополнить](docs/readers/ru.md) · [Español · Colaborar](docs/readers/es.md) · [日本語 · 情報提供](docs/readers/ja.md)

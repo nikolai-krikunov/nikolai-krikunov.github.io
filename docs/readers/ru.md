@@ -10,7 +10,7 @@
 
 ## Как связаться с Денисом
 
-[Показать адрес почты](https://deniscreamer.github.io/nikolai-krikunov/email.html#ru)
+[Показать адрес почты](https://nikolai-krikunov.github.io/email.html#ru)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -55,4 +55,4 @@
 
 Семейный архив Николая Ивановича Крикунова. Биография, соавторы и документы об изобретениях для контроля воздуха в химической промышленности.
 
-[Биография и документы](https://deniscreamer.github.io/nikolai-krikunov/ru/biography/) · [Связаться с семьёй](https://deniscreamer.github.io/nikolai-krikunov/ru/contact/) · [Как дополнить архив](https://deniscreamer.github.io/nikolai-krikunov/ru/contribute/) · [Предложить исправление](https://deniscreamer.github.io/nikolai-krikunov/ru/corrections/)
+[Биография и документы](https://nikolai-krikunov.github.io/ru/biography/) · [Связаться с семьёй](https://nikolai-krikunov.github.io/ru/contact/) · [Как дополнить архив](https://nikolai-krikunov.github.io/ru/contribute/) · [Предложить исправление](https://nikolai-krikunov.github.io/ru/corrections/)

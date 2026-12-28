@@ -12,7 +12,7 @@
 
 Начните с описания материала. Личные документы и данные живых людей не размещайте в открытом доступе. Перед публикацией редакция согласует с вами текст, подпись и права на использование.
 
-[Показать адрес почты](https://deniscreamer.github.io/nikolai-krikunov/email.html#ru)
+[Показать адрес почты](https://nikolai-krikunov.github.io/email.html#ru)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -24,7 +24,7 @@ Tell us whom you knew and where and when you met. If someone told you the story,
 
 Start with a description. Keep personal documents and details of living people out of public posts. Before publication we will discuss the wording, credit and permission to use the material with you.
 
-[Show email address](https://deniscreamer.github.io/nikolai-krikunov/email.html#en)
+[Show email address](https://nikolai-krikunov.github.io/email.html#en)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -36,7 +36,7 @@ Start with a description. Keep personal documents and details of living people o
 
 まず資料の概要をお知らせください。私的な書類や存命の方の個人情報は公開の場に投稿しないでください。公開前に、文面やお名前の表示、利用許諾についてご相談します。
 
-[メールアドレスを表示](https://deniscreamer.github.io/nikolai-krikunov/email.html#ja)
+[メールアドレスを表示](https://nikolai-krikunov.github.io/email.html#ja)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -48,7 +48,7 @@ Wen kannten Sie? Wann und wo haben Sie sich getroffen? Bei Erzählungen aus der 
 
 Beschreiben Sie zunächst das Material. Veröffentlichen Sie keine persönlichen Dokumente oder Daten lebender Personen. Vor einer Veröffentlichung klären wir mit Ihnen den Wortlaut, die Namensnennung und die Nutzungsrechte.
 
-[E-Mail-Adresse anzeigen](https://deniscreamer.github.io/nikolai-krikunov/email.html#de)
+[E-Mail-Adresse anzeigen](https://nikolai-krikunov.github.io/email.html#de)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -60,6 +60,6 @@ Cuéntenos a quién conoció, dónde y cuándo. Si le contaron la historia, indi
 
 Empiece con una descripción. Evite publicar documentos personales o datos de personas vivas. Antes de publicar el material, acordaremos con usted el texto, los créditos y los permisos de uso.
 
-[Mostrar el correo electrónico](https://deniscreamer.github.io/nikolai-krikunov/email.html#es)
+[Mostrar el correo electrónico](https://nikolai-krikunov.github.io/email.html#es)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)

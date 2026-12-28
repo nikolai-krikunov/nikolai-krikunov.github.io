@@ -10,7 +10,7 @@
 
 ## デニスへの連絡方法
 
-[メールアドレスを表示](https://deniscreamer.github.io/nikolai-krikunov/email.html#ja)
+[メールアドレスを表示](https://nikolai-krikunov.github.io/email.html#ja)
 
 [https://t.me/denis_kirk](https://t.me/denis_kirk)
 
@@ -55,4 +55,4 @@ GitHub に個人情報を投稿しないでください。確認だけを目的�
 
 ニコライ・イワノヴィチ・クリクノフの家族が、化学工場の空気環境の監視に関する発明や同僚との共同研究を資料とともに紹介します。
 
-[伝記と資料](https://deniscreamer.github.io/nikolai-krikunov/ja/biography/) · [家族への連絡](https://deniscreamer.github.io/nikolai-krikunov/ja/contact/) · [情報提供の方法](https://deniscreamer.github.io/nikolai-krikunov/ja/contribute/) · [訂正を提案する](https://deniscreamer.github.io/nikolai-krikunov/ja/corrections/)
+[伝記と資料](https://nikolai-krikunov.github.io/ja/biography/) · [家族への連絡](https://nikolai-krikunov.github.io/ja/contact/) · [情報提供の方法](https://nikolai-krikunov.github.io/ja/contribute/) · [訂正を提案する](https://nikolai-krikunov.github.io/ja/corrections/)

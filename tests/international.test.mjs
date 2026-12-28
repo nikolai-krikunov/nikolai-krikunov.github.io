@@ -153,3 +153,24 @@ test('an organization site uses the domain root for documents, translations and 
  }
  for(const page of ['email.html','404.html'])assert(read(dir+'/'+page).includes('content="noindex,nofollow"'))
 })
+
+test('search engine verification is confined to the published home page on the verified domain',()=>{
+ const settings={...cfg.settings,githubOwner:'nikolai-krikunov',repository:'nikolai-krikunov.github.io'}
+ const site={settings,...pagesLocation(settings),indexable:true}
+ const dir=root+'/verification'
+ const d=releaseFixture()
+ for(const [name,config] of [['release',site],['preview',{...site,indexable:false}],['another-domain',cfg]]){
+  const out=dir+'-'+name
+  build(d,out,config)
+  const hits=[]
+  for(const file of fs.readdirSync(out,{recursive:true}).filter(x=>x.endsWith('.html'))){
+   const html=read(out+'/'+file)
+   if(!/google-site-verification|msvalidate\.01/.test(html))continue
+   hits.push(file)
+   const head=html.split('</head>')[0]
+   assert.match(head,/<meta name="google-site-verification" content="[\w-]+" \/>/)
+   assert.match(head,/<meta name="msvalidate\.01" content="[a-f0-9]{32}" \/>/i)
+  }
+  assert.deepEqual(hits,name==='release'?['index.html']:[])
+ }
+})

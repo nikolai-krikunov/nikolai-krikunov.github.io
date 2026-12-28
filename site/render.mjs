@@ -3,7 +3,7 @@ import {workBlock} from '../tools/graph.mjs'
 import {ui} from '../i18n/ui.mjs'
 import {portrait} from '../i18n/portrait.mjs'
 import {family} from '../i18n/family.mjs'
-import {assertRelease,metaFor,pageVariants,searchNames,sitemap,spellings} from './indexing.mjs'
+import {assertRelease,metaFor,pageVariants,searchNames,sitemap,spellings,verificationTags} from './indexing.mjs'
 import {discoveryText} from '../i18n/discovery.mjs'
 import {guide} from '../i18n/contribution-guide.mjs'
 import {peoplePage,peopleIds,peopleLabel,roster,personForms} from './people.mjs'
@@ -250,7 +250,7 @@ function makePage(db,l,p,locales,cfg){
  return {file,html:`<!doctype html>
 <html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(headline)}</title><meta name="description" content="${esc(summary)}"><meta name="robots" content="${cfg.indexable&&!notFound?'index,follow':'noindex,nofollow'}">
-<link rel="canonical" href="${canonical}">${alts}
+${verificationTags(canonical,cfg.indexable)}<link rel="canonical" href="${canonical}">${alts}
 <meta property="og:type" content="${article?'article':'website'}"><meta property="og:title" content="${esc(headline)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${canonical}">
 <script type="application/ld+json">${json(ld)}</script>
 <link rel="icon" href="${rel('mark.svg')}"><link rel="stylesheet" href="${rel('style.css')}"><script defer src="${rel('search.js')}"></script></head>

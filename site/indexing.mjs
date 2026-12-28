@@ -23,6 +23,14 @@ export function sitemap(files,origin,base,locales){
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+entries.join('\n')+'\n</urlset>\n'
 }
 
+// Public ownership tags belong only to the released home page on this exact host.
+export function verificationTags(canonical,indexable){
+ if(!indexable||canonical!=='https://nikolai-krikunov.github.io/')return ''
+ return `<meta name="google-site-verification" content="FE5ycEiynCHG2JxL95-8xS3p2U5Yasq8Kmcsb27mFeM" />
+<meta name="msvalidate.01" content="23EC5EAE5CDC985C04F9880CD402773E" />
+`
+}
+
 export function pagesLocation(settings){
  const host=settings.githubOwner?settings.githubOwner.toLowerCase()+'.github.io':'preview.invalid'
  return {origin:'https://'+host,base:settings.repository.toLowerCase()===host?'/':'/'+(settings.repository||'nikolai-krikunov')+'/'}

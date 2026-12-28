@@ -1,7 +1,5 @@
 # Николай Иванович Крикунов
 
-Сайт готовится к запуску. Пока его ссылки неактивны, [биографию на пяти языках](docs/index/languages.md) и [документы](docs/index/media.md) можно читать здесь, на GitHub.
-
 <!-- pages:start -->
 [Николай Крикунов · сайт архива](https://nikolai-krikunov.github.io/)
 [Русский](https://nikolai-krikunov.github.io/ru/biography/) · [English](https://nikolai-krikunov.github.io/en/biography/) · [日本語](https://nikolai-krikunov.github.io/ja/biography/) · [Deutsch](https://nikolai-krikunov.github.io/de/biography/) · [Español](https://nikolai-krikunov.github.io/es/biography/)
@@ -46,6 +44,6 @@ npm run build
 npm run preview
 ```
 
-После сборки можно открыть `dist/index.html` напрямую. Сервер предпросмотра слушает только этот компьютер на порту 4378. Владелец согласовал 70 текстовых блоков на пяти языках и 128 приложений. Сайт пока доступен локально. Архив включает библиографические ссылки. Полные тексты и изображения принадлежат их правообладателям.
+После сборки можно открыть `dist/index.html` напрямую. Сервер предпросмотра слушает только этот компьютер на порту 4378. Владелец согласовал 70 текстовых блоков на пяти языках и 128 приложений. Архив включает библиографические ссылки. Полные тексты и изображения принадлежат их правообладателям.
 
 [Маршруты редактора](docs/map.md) · [Методика](docs/sources.md) · [Исправления](docs/corrections.md) · [Подготовка к GitHub Pages](docs/pages.md) · [Условия](LICENSES/README.md) · [Для агентов](AGENTS.md)

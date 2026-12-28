@@ -1,0 +1,84 @@
+name: Pages
+run-name: Pages · ${{ inputs.mode }} · ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Check only, or check and publish the approved site"
+        type: choice
+        required: true
+        default: check
+        options:
+          - check
+          - publish
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'deniscreamer/nikolai-krikunov' &&
+      github.ref == 'refs/heads/main' &&
+      (inputs.mode == 'check' || inputs.mode == 'publish')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Require the exact main branch and mode
+        shell: bash
+        env:
+          PAGES_MODE: ${{ inputs.mode }}
+        run: |
+          test "$GITHUB_REF" = 'refs/heads/main'
+          test "$PAGES_MODE" = 'check' || test "$PAGES_MODE" = 'publish'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.23.2'
+          package-manager-cache: false
+      - name: Check sources and test
+        run: |
+          npm ci --offline --ignore-scripts --no-audit --no-fund
+          npm run check
+          npm test
+      - name: Build and verify the approved Pages files
+        run: |
+          npm run build:pages-offline
+          npm run pages:verify
+      - name: Package only the checked site
+        if: inputs.mode == 'publish'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: .generated/pages-offline
+          include-hidden-files: true
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: >-
+      needs.build.result == 'success' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.repository == 'deniscreamer/nikolai-krikunov' &&
+      github.ref == 'refs/heads/main' &&
+      inputs.mode == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy the checked artifact
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

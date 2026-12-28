@@ -1,0 +1,231 @@
+import {all,accessCopy,unique,hash,summaries,refs,write,read,substitutions,languages,publicMedia,mediaLang} from './model.mjs'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import {communityDocs,publication} from './community.mjs'
+import {questions} from '../i18n/research.mjs'
+import {portrait} from '../i18n/portrait.mjs'
+import {family} from '../i18n/family.mjs'
+import {community} from '../i18n/community.mjs'
+import {discoveryText,searchForms} from '../i18n/discovery.mjs'
+import {personForms} from '../i18n/person-forms.mjs'
+import {guide} from '../i18n/contribution-guide.mjs'
+export const workBlock=(db,work,lang)=>all(db,'b').find(b=>b.work===work&&b.lang===lang)
+export function route(db,b){
+ return b.lang+'/'+(b.work?'works/'+db[b.work].slug:'biography')+'/'
+}
+export function graph(db){
+ const nodes={}
+ function add(key,name,depends,raw){
+  const json=JSON.stringify(raw)
+  nodes[key]={name,deps:unique(depends.filter(Boolean)),sum:hash(raw),meaning:hash(JSON.parse(json,(k,v)=>['url','direct','checked','reviewer'].includes(k)?undefined:v))}
+ }
+ for(const r of Object.values(db)){
+  let deps=[]
+  switch(r.type){
+   case 's':
+    for(const e of r.evidence){
+     const k=r.key+'#'+e.id
+     add(k,r.file+'#'+e.id,[r.key],e)
+    }
+    break
+   case 'p': deps=r.aliases.map(a=>a.source); break
+   case 'f': deps=[...r.people,r.subject,...r.support,...r.against];break
+   case 'w': deps=[...r.facts,r.date,...r.authors];break
+   case 'ev':deps=[...r.facts,r.date];break
+   case 'a':deps=[r.parent,r.source];break
+   case 'b':deps=[...refs(r),...substitutions(r),r.original];break
+  }
+  add(r.key,r.file,deps,r)
+ }
+ const {caption,...photo}=portrait
+ add('portrait','assets/'+photo.file,[],photo)
+ add('software-license','LICENSES/MIT.md',[],read('LICENSES/MIT.md'))
+ add('contact-settings','site/publication.json',[],publication)
+ if(publication.email)add('/email.html','email.html',['contact-settings',...languages.map(l=>'community:'+l)],'contact fallback')
+ for(const file of ['README.md','CITATION.cff'])add(file,file,['contact-settings'],read(file))
+ for(const l of languages){
+  const text=all(db,'b').filter(b=>b.lang===l)
+  const works=all(db,'w')
+  const entries=works.map(w=>workBlock(db,w.id,l)?.key)
+  const index=[...entries,...works.map(w=>w.key)]
+  const page=(p,ids)=>add('/'+l+'/'+p+'/',l+'/'+p+'/index.html',ids,[p,l])
+  page('biography',[...text.map(b=>b.key),...all(db,'ev').map(e=>e.key),...index])
+  page('works',index)
+  for(const w of works)page('works/'+w.slug,[w.key,workBlock(db,w.key,l)?.key,...all(db,'ev').filter(e=>e.work===w.key).map(e=>e.key),...w.related])
+  const sources=all(db,'s')
+  const related=all(db,'r')
+  const media=all(db,'a').filter(a=>!mediaLang(a)||mediaLang(a)===l)
+  page('sources',[...sources,...related,...media].map(s=>s.key))
+  for(const r of related)page('sources/'+r.id,[r.id,...media.filter(a=>a.source===r.id).map(a=>a.key)])
+  for(const s of sources){
+   const key=l+':'+s.id
+   const support=all(db,'f').filter(f=>f.support.some(e=>e.startsWith(s.id+'#'))).map(f=>f.key)
+   add(key,'i18n/source-summaries.json · '+key,[s.id,...support,...(l==='ru'?[]:['ru:'+s.id])],summaries[s.id][l])
+   const copies=media.filter(a=>a.source.split('#')[0]===s.id).map(a=>a.key)
+   if(accessCopy(s)){
+    const copyKey='access:'+s.id
+    if(!nodes[copyKey])add(copyKey,'tools/model.mjs · '+s.id,[s.id],accessCopy(s))
+    copies.push(copyKey)
+   }
+   page('sources/'+s.id,[key,...copies])
+   for(const b of text)if(refs(b).some(id=>db[id]?.support.some(e=>e.startsWith(s.id+'#')))){
+    const node=nodes['/'+route(db,b)]
+    if(node)node.deps=unique([...node.deps,...copies])
+   }
+  }
+  const people=all(db,'p').filter(p=>p.id!=='p-0001')
+  const directory=people.map(p=>p.id)
+  const group='community:'+l
+  add(group,'i18n/community.mjs · '+l,['contact-settings'],[community[l],guide[l],discoveryText[l],searchForms])
+  add('names:'+l,'i18n/person-forms.mjs · '+l,directory,people.map(p=>personForms(p,l)))
+  add('family-note:'+l,'i18n/family.mjs · '+l,l==='ru'?[]:['family-note:ru'],family[l])
+  add('portrait:'+l,'i18n/portrait.mjs · '+l,l==='ru'?['portrait']:['portrait','portrait:ru'],caption[l])
+  nodes['/'+l+'/biography/'].deps.push('p-0001','s-0011#e-01','family-note:'+l,'portrait:'+l)
+  const open=questions.map(q=>{
+   const k=l+':question:'+q.id
+   add(k,'i18n/research.mjs · '+q[l][0],q.refs,[q[l],q.years,q.status,q.refs,q.catalogue])
+   return k
+  })
+  page('about',['f-0001','f-0039',group,'software-license'])
+  page('contact',[group,...open])
+  page('contribute',[group])
+  page('corrections',[group,'s-0005#e-04'])
+  page('research',[group,...open])
+  page('people',[group,'names:'+l,...directory,...index])
+  for(const p of people){
+   const records=p.facts.map(id=>db[id]).filter(Boolean)
+   const deps=records.flatMap(f=>f.work?[f.work,workBlock(db,f.work,l)?.key]:f.support.map(ref=>l+':'+ref.split('#')[0]))
+   page('people/'+p.id,[p.id,...p.facts,...deps,group,'names:'+l])
+  }
+  for(const p of ['biography',...works.map(w=>'works/'+w.slug)])nodes['/'+l+'/'+p+'/'].deps.push(group)
+  add('search:'+l,'Локальный поиск · '+l,[group,'names:'+l,...open,...directory,l+':b-0001',...index,...sources.map(s=>s.key),...related.map(s=>s.key),...media.filter(a=>mediaLang(a)).map(a=>a.key)],l)
+ }
+ return nodes
+}
+export function walk(g,ids,reverse=true){
+ const seen=new Set(ids),adj={}
+ for(const [k,v] of Object.entries(g)){
+  for(const dep of v.deps){
+   const [a,b]=reverse?[dep,k]:[k,dep]
+   ;(adj[a]??=[]).push(b)
+  }
+ }
+ for(const k of seen)for(const dep of adj[k]||[])seen.add(dep)
+ return [...seen].sort()
+}
+export function diff(before,after){
+ const ids=unique([...Object.keys(before),...Object.keys(after)])
+ const delta=ids.filter(i=>before[i]?.sum!==after[i]?.sum)
+ return {changes:delta.map(id=>[id,!after[id]?'удалено':!before[id]?'добавлено':before[id].meaning===after[id].meaning?'ссылка или сверка':'содержание']),affected:unique([...walk(before,delta),...walk(after,delta)]).sort()}
+}
+export function find(db,q){
+ const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'')
+ const term=normalize(q)
+ assert(term,'Запрос пуст')
+ if(db[q]||graph(db)[q])return [q]
+ const hits=[]
+ for(const r of Object.values(db)){
+  const {evidence,...other}=r
+  if(normalize(JSON.stringify(other)).includes(term))hits.push(r.key)
+  for(const e of evidence||[])if(normalize(JSON.stringify(e)).includes(term))hits.push(r.key+'#'+e.id)
+ }
+ return hits
+}
+const noteIndexes={
+ en:{
+  title:'Research notes and publication guide',
+  intro:'The title opens the catalogue record. Each PDF is available here and on Google Drive. The source link points to the publication or archive record.',
+  columns:['English edition','Local file','Public copy','Source','Russian edition'],
+  source:'Original source',first:'First listed source',parent:'Russian record',terms:'Terms of use'
+ },
+ de:{
+  title:'Forschungsnotizen und Publikationsverzeichnis',
+  intro:'Der Titel führt zum Katalogeintrag. Jede PDF-Datei ist hier und auf Google Drive verfügbar. Der Quellenlink führt zur Publikation oder zum Archiveintrag.',
+  columns:['Deutsche Fassung','Lokale Datei','Öffentliche Kopie','Quelle','Russische Fassung'],
+  source:'Originalquelle',first:'Erste Quelle',parent:'Russischer Eintrag',terms:'Nutzungsbedingungen'
+ },
+ es:{
+  title:'Fichas de investigación y guía de publicaciones',
+  intro:'El título abre la ficha del catálogo. Cada PDF está disponible aquí y en Google Drive. El enlace a la fuente lleva a la publicación o al registro de archivo.',
+  columns:['Versión en español','Archivo local','Copia pública','Fuente','Versión en ruso'],
+  source:'Fuente original',first:'Primera fuente',parent:'Ficha en ruso',terms:'Condiciones de uso'
+ },
+ ja:{
+  title:'調査ノートと文献案内',
+  intro:'表題から資料の詳細を確認できます。各PDFはこの資料集とGoogle ドライブの両方で閲覧できます。出典のリンクからは刊行物または所蔵機関の記録を参照できます。',
+  columns:['日本語版','収録ファイル','公開コピー','出典','ロシア語版'],
+  source:'原資料',first:'最初の文献',parent:'ロシア語の資料情報',terms:'利用条件'
+ }
+}
+function mediaNav(active){
+ return Object.entries({ru:'Русский',en:'English',de:'Deutsch',es:'Español',ja:'日本語'}).map(([lang,name])=>
+  lang===active?'**'+name+'**':'['+name+'](media'+(lang==='ru'?'':'-'+lang)+'.md)'
+ ).join(' · ')
+}
+export function indexes(db,save=false){
+ communityDocs(db,save)
+ const page=(key,title,rows,nav='[Карта задач](../map.md) · [Начало](../../README.md)')=>{
+  const file='docs/index/'+key+'.md'
+  const data='# '+title+'\n\n'+nav+'\n\n'+rows.join('\n')+'\n'
+  if(save)write(file,data)
+  else assert.equal(read(file),data,'Устарел '+file+' · npm run index')
+ }
+ function link(r,title){return '['+title.replaceAll('[','(').replaceAll(']',')')+'](../../'+r.file+')'}
+ for(const [k,type,title,field] of [['works','w','Работы','title'],['people','p','Люди','name'],['sources','s','Источники','title']]){
+  page(k,title,all(db,type).map(r=>{
+   const copy=type==='s'&&accessCopy(r)
+   return '- '+link(r,r.id+' · '+r[field])+(r.year?' ('+r.year+')':'')+(copy?' · [Дополнительная копия, с. 5 (PDF 6)]('+copy+')':'')
+  }))
+ }
+ page('dates','События',all(db,'ev').sort((a,b)=>db[a.date].value.localeCompare(db[b.date].value)).map(r=>'- '+link(r,db[r.date].value+' · '+r.kind)+' — '+link(db[r.work],db[r.work].number||db[r.work].title)))
+ page('languages','Языки и блоки',languages.flatMap(l=>['\n## '+l+'\n',...all(db,'b').filter(b=>b.lang===l).map(b=>'- '+link(b,b.id+' · '+b.title))]))
+ const groups=Object.groupBy(all(db,'f'),r=>r.file.split('/')[1])
+ const media=publicMedia(db,true)
+ const editions=Object.groupBy(media.filter(a=>mediaLang(a)),a=>a.parent)
+ const sets=Object.groupBy(media.filter(a=>!mediaLang(a)).sort((a,b)=>a.source.slice(0,6).localeCompare(b.source.slice(0,6),'en',{numeric:true})||a.asset.localeCompare(b.asset)),a=>a.source.split('#')[0])
+ const bySource=Object.entries(sets).sort(([a],[b])=>b[0].localeCompare(a[0])||a.localeCompare(b))
+ const localized=(a,l)=>editions[a.id]?.find(t=>mediaLang(t)===l)
+ const translations=a=>Object.keys(noteIndexes).map(l=>{
+  const t=localized(a,l)
+  return t?link(t,l.toUpperCase()):''
+ }).filter(Boolean).join(' · ')||'—'
+ page('media','Копии документов',[
+  mediaNav('ru')+'\n',
+  'Выберите документ, выдержку или обзор. Ссылка на источник ведёт к публикации или записи держателя. На Google Диске хранится копия файла проекта. [Условия использования](../../LICENSES/documents.md)',
+  ...bySource.flatMap(([sid,items])=>[
+   '\n## '+db[sid].identifier+' · '+db[sid].title+'\n',
+   link(db[sid],sid.startsWith('s-')?'Карточка источника':'Дополнительный материал')+' · '+db[sid].author+'\n',
+   '| Лист или фрагмент | Файл проекта | Открытая копия | Первоисточник | Переводы |',
+   '|---|---|---|---|---|',
+   ...items.map(a=>'| '+link(a,a.caption)+' | ['+a.asset+'](../../assets/documents/'+a.asset+') | '+(a.mirror?'[Google Диск]('+a.mirror+')':'—')+' | [Источник]('+a.origin+') | '+translations(a)+' |')
+  ])
+ ])
+ for(const [l,i] of Object.entries(noteIndexes)){
+  const translated=bySource.flatMap(([,items])=>items.map(a=>localized(a,l)).filter(Boolean))
+  page('media-'+l,i.title,[
+   i.intro+' ['+i.terms+'](../../LICENSES/documents.md)\n',
+   '| '+i.columns.join(' | ')+' |',
+   '|---|---|---|---|---|',
+   ...translated.map(a=>'| '+link(a,a.caption)+' | [PDF](../../assets/documents/'+a.asset+') | '+(a.mirror?'[Google Drive]('+a.mirror+')':'—')+' | ['+(a.kind==='guide'?i.first:i.source)+']('+a.origin+') | '+link(db[a.parent],i.parent)+' |')
+  ],mediaNav(l))
+ }
+ page('topics','Факты по темам',Object.entries(groups).flatMap(([topic,rs])=>['\n## '+topic+'\n',...rs.map(f=>'- '+link(f,f.id+' · '+f.value.slice(0,95)))]))
+}
+export function checkDocs(){
+ function scan(dir){
+  for(const f of fs.readdirSync(dir,{withFileTypes:true})){
+   if(['node_modules','.generated','.git','dist'].includes(f.name))continue
+   const file=path.join(dir,f.name)
+   if(f.isDirectory())scan(file)
+   else if(file.endsWith('.md')){
+    for(const [,target] of read(file).matchAll(/\]\(([^()\s]+)\)/g)){
+     if(/^https?:/.test(target))continue
+     const dest=path.resolve(dir,target.split('#')[0])
+     assert(dest.startsWith(process.cwd()+'/')&&fs.existsSync(dest),file+' → '+target)
+    }
+   }
+  }
+ }
+ scan('.')
+}
+import fs from 'node:fs'

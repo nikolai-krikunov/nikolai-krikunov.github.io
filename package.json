@@ -1,0 +1,24 @@
+{
+  "name": "nikolai-krikunov",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "where": "node tools/run.mjs where",
+    "impact": "node tools/run.mjs impact",
+    "check": "node tools/run.mjs check",
+    "index": "node tools/run.mjs index",
+    "snapshot": "node tools/run.mjs snapshot",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tools/run.mjs build",
+    "build:pages-preview": "node tools/run.mjs build --pages-preview",
+    "build:pages-offline": "node tools/run.mjs build --pages-offline",
+    "pages:verify": "node tools/pages.mjs",
+    "preview": "node tools/preview.mjs",
+    "review-sources": "node tools/run.mjs review-sources",
+    "review": "node tools/run.mjs review"
+  }
+}

@@ -6,7 +6,7 @@
 
 ## Researching Nikolai Ivanovich Krikunov or his colleagues
 
-This family archive is curated by Denis, the grandson of [Николай Иванович Крикунов](catalog/persons/p-0001.md), a Soviet inventor who worked on air monitoring in the chemical industry. The family welcomes corrections, photographs and recollections from former colleagues, classmates, relatives and other researchers.
+This family archive is curated by Denis, the grandson of [Николай Иванович Крикунов](catalog/persons/p-0001.md), a Soviet engineer and inventor who specialised in industrial safety, gas analysis and air monitoring at chemical plants. The family welcomes corrections, photographs and recollections from former colleagues, classmates, relatives and other researchers.
 
 - Start with [people](docs/index/people.md), [works](docs/index/works.md) and [sources](docs/index/sources.md). Search for the spelling used in the publication, including “Н. И. Крикунов” and “Krikunov, N. I.” Check the institution, co-authors and subject before linking identities. Shared surnames or publications alone do not establish kinship or friendship.
 - Cite the original record and its page, field or sheet. Distinguish what the record establishes from a recollection, an inference or an [open question](RESEARCH.md). Say when you could only consult a catalogue entry.

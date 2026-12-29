@@ -5,7 +5,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
 // SHA-256 of the reviewed site.sha256, including final LF. Never update on build.
-const approved='b1cc23c0b76edff8bacc7fc8d9362b7d6816e875b6edb7c6abb3b5c13d1e5222'
+const approved='7e4436b4b61a442404a0ad6e0b54845f10991bd354b048766a4db46fbcb91500'
 const sha=data=>createHash('sha256').update(data).digest('hex')
 
 export function pagesManifest(root){

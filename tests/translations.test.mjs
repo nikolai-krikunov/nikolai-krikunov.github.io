@@ -49,3 +49,23 @@ test('all editions quote the spelling of the four surnames in FPL-8, entry Bc',(
   assert(m.body.includes('Krikunov, N. I., T. V. Kozhukhova, E. K. Bovkun, and M. I. Bukovskii'),m.id)
  }
 })
+
+test('the biographical lead gives credit, cites the evidence and leaves technical detail to later sections',()=>{
+ const profession={ru:'инженер-изобретатель',en:'engineer and inventor',de:'Ingenieur und Erfinder',es:'ingeniero e inventor',ja:'技術者・発明家'}
+ const timing=/4[–〜]5/u
+ for(const l of languages){
+  const body=n=>db[l+':b-000'+n].body
+  const intro=body(1).split('\n\n')
+  assert.equal(intro.length,5,l)
+  assert(intro[0].includes(profession[l]),l)
+  assert.match(intro[1],/12\.1\.007-76.*\[@f-0023\].*\[@f-0029\]/u)
+  assert.match(intro[2],/276492.*593140.*\[@f-0039\].*40.*4[–〜]5.*\[@f-0015\]/u)
+  assert.match(intro[3],/64-86.*\[@f-0030\].*\[@f-0035\]/u)
+  assert.match(intro[4],/1977.*1991.*\[@f-0037\].*\[@f-0036\]/u)
+  const rest=[2,3,4,5,6,7,8].map(body).join('\n')
+  assert.doesNotMatch(rest,timing)
+  assert.match(body(3),/0[.,]25/u)
+  assert.match(body(6),/\[@f-0007\]/u)
+  assert.match(body(8),/Bc.*334.*335/su)
+ }
+})

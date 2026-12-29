@@ -1,12 +1,15 @@
 {
   "name": "nikolai-krikunov",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.16"
   },
   "scripts": {
+    "build:impact": "node tools/run.mjs build --impact-preview",
+    "preview:impact": "node tools/preview.mjs --impact-preview",
+    "statistics": "node tools/run.mjs statistics",
     "where": "node tools/run.mjs where",
     "impact": "node tools/run.mjs impact",
     "check": "node tools/run.mjs check",

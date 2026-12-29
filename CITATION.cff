@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Для научных утверждений цитируйте первоисточники по ссылкам в примечаниях."
 title: "Николай Иванович Крикунов. Научный архив"
 type: dataset
-version: "0.1.0"
+version: "0.5.0"
 authors:
   - name: "Денис, внук Н. И. Крикунова"
 url: "https://nikolai-krikunov.github.io/"

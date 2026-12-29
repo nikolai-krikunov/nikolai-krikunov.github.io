@@ -2,6 +2,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
+import {researchTypes,parseResearch,siteSources,validateResearch} from './evidence.mjs'
+import {validateReleases} from './releases.mjs'
 import {portrait} from '../i18n/portrait.mjs'
 export const languages = ['ru','en','ja','de','es']
 export const hash = value => createHash('sha256').update(JSON.stringify(value,(_,v)=>typeof v==='string'?v.replace(/\s+/g,' ').trim():v)).digest('hex')
@@ -20,16 +22,17 @@ export const columns={
  b:'lang title work status original fingerprint',
  a:'parent source rights asset sha256 bytes kind pages origin basis checked credit scope caption mirror'
 }
-export const expected={persons:'p',works:'w',events:'ev',sources:'s',references:'r',media:'a',facts:'f',content:'b'}
+export const expected={literature:'lit',organizations:'org',facilities:'fac',incidents:'inc',technologies:'tech',applications:'app',releases:'rel',persons:'p',works:'w',events:'ev',sources:'s',references:'r',media:'a',facts:'f',content:'b'}
 const sub={evidence:'id locator note method limit url',aliases:'text lang source'}
-const lists='evidence aliases facts support against related people authors'.split(' ')
+const lists='evidence aliases facts support against related people authors actions works'.split(' ')
 function schema(obj,names,ctx) {
   const keys=names.split(' ')
   assert.deepEqual(Object.keys(obj).sort(),keys.sort(),ctx+' · поля')
   for(const k of keys){
+    if(k==='published'&&obj[k]===null)continue
     if(lists.includes(k)){
       assert(Array.isArray(obj[k]),ctx+' · '+k)
-      for(const item of obj[k])if(sub[k])schema(item,sub[k],ctx+' '+k)
+      for(const item of obj[k])if(sub[k])schema(item,sub[k]+(k==='evidence'&&obj.scope==='research'?' actions works people':''),ctx+' '+k)
       else assert.equal(typeof item,'string',ctx+' · '+k)
     }else assert.equal(typeof obj[k],'string',ctx+' · '+k)
   }
@@ -87,7 +90,7 @@ export function inspectFiles(db=load()){
  const allowed=mediaFiles(db)
  allowed.set('assets/'+portrait.file,portraitBytes())
  const mirrors=new Set(publicMedia(db,true).map(a=>a.mirror).filter(Boolean))
- const permitted=/^(?:(?:README|CONTACT|RESEARCH|CONTRIBUTING)\.md|AGENTS\.md|CODEX\.md|GEMINI\.md|CLAUDE\.md|CITATION\.cff|LICENSES\/[\w-]+\.md|\.github\/(?:(?:copilot-instructions|pull_request_template)\.md|ISSUE_TEMPLATE\/public-correction\.yml)|\.gitignore|package(?:-lock)?\.json|(?:docs|i18n|catalog|facts|content)\/[\w./-]+\.md|(?:site|tools|tests|i18n)\/[\w./-]+\.(?:mjs|css|js|json)|assets\/mark\.svg)$/
+ const permitted=/^(?:(?:README|CONTACT|RESEARCH|CONTRIBUTING|CHANGELOG)\.md|AGENTS\.md|CODEX\.md|GEMINI\.md|CLAUDE\.md|CITATION\.cff|LICENSES\/[\w-]+\.md|\.github\/(?:(?:copilot-instructions|pull_request_template)\.md|ISSUE_TEMPLATE\/public-correction\.yml)|\.gitignore|package(?:-lock)?\.json|(?:docs|i18n|catalog|facts|content|releases)\/[\w./-]+\.md|(?:site|tools|tests|i18n)\/[\w./-]+\.(?:mjs|css|js|json)|assets\/mark\.svg)$/
  function scan(dir=''){
   for(const entry of fs.readdirSync(dir||'.',{withFileTypes:true})){
    const file=path.posix.join(dir,entry.name)
@@ -112,16 +115,27 @@ export function parseCard(file){
  const parts=read(file).trim().match(/^---\r?\n([\s\S]+?)\r?\n---\s*([\s\S]*)$/)
  assert(parts,file+' · нет заголовка')
  const obj=JSON.parse(parts[1]), type=obj.id.split('-')[0]
- const key=type==='b'?obj.lang+':'+obj.id:obj.id
+ const key=['b','note'].includes(type)?obj.lang+':'+obj.id:obj.id
  const seg=file.split('/')
- assert(expected[seg[0]==='catalog'?seg[1]:seg[0]]===type&&path.basename(file)===obj.id+'.md' && /^(?:[rswfpba]|ev)-\d{4}$/.test(obj.id),file+' · ID')
- schema(obj,'id '+columns[type],file)
+ const researchSource=file.startsWith('catalog/sources/impact/')
+ const kind=seg[0]==='catalog'?expected[seg[1]]:seg[0]==='facts'&&seg[1]==='impact'?'obs':
+  seg[0]==='content'&&seg[2]==='impact'?'note':expected[seg[0]]
+ assert(!obj.id.endsWith('-0000')&&kind===type&&path.basename(file)===obj.id+'.md'&&/^[a-z]+-\d{4}$/.test(obj.id),file+' · ID')
+ if(researchTypes.includes(type)){
+  assert(seg.length===(type==='note'?4:3)&& (type!=='note'||seg[1]===obj.lang),file+' · папка')
+  parseResearch(obj,file)
+ }else if(type==='rel'){
+  assert(seg.length===2&&!['key','type','body','file'].some(k=>Object.hasOwn(obj,k)),file+' · служебные поля')
+ }else{
+  if(researchSource)assert(obj.scope==='research'&&seg.length===4,file+' · исследовательский источник')
+  schema(obj,'id '+columns[type]+(researchSource?' scope coverage published sha256':''),file)
+ }
  if(type==='b')assert(seg[1]===obj.lang&&languages.includes(obj.lang)&&seg[2]===(obj.work?'works':'bio'),file+' · локаль или раздел')
  return {...obj,type,key,file,body:parts[2].trim()}
 }
 export function load(){
  const records={}
- for(const dir of ['catalog','facts','content']){
+ for(const dir of ['catalog','facts','content','releases']){
   for(const file of fs.readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.md')).sort()){
    const r=parseCard(dir+'/'+file)
    assert(!records[r.key],'Повтор '+r.key)
@@ -167,9 +181,9 @@ export function mediaFiles(db){
 }
 export function validate(db){
  const must=(key,t,ctx)=>assert(db[key]?.type===t,ctx+' · неизвестный ID '+key)
- const loc=(ref,ctx)=>assert(locator(db,ref),ctx+' · утрачен локатор '+ref)
+ const loc=(ref,ctx)=>assert(/^s-\d{4}#e-\d{2}$/.test(ref)&&!db[ref.split('#')[0]]?.scope&&locator(db,ref),ctx+' · утрачен локатор '+ref)
  const slugs=new Set(),mirrorIds=new Set()
- assert.deepEqual(Object.keys(summaries).sort(),all(db,'s').map(s=>s.id))
+ assert.deepEqual(Object.keys(summaries).sort(),siteSources(db).map(s=>s.id))
  for(const names of Object.values(summaries)){
   assert.deepEqual(Object.keys(names).sort(),[...languages].sort())
   for(const name of Object.values(names))assert(typeof name==='string'&&name.length>35)
@@ -192,7 +206,7 @@ export function validate(db){
    for(const a of r.aliases)loc(a.source,ctx)
   }else if(r.type==='f'){
    must(r.subject,'p',ctx)
-   assert(r.status==='confirmed'&&r.support.length&&r.value&&r.checked&&r.reviewer,ctx+' · проверить утверждение')
+   assert(r.status==='confirmed'&&r.support.length&&!r.against.length&&unique(r.support).length===r.support.length&&r.value&&r.checked&&r.reviewer,ctx+' · проверить утверждение')
    for(const ref of [...r.support,...r.against])loc(ref,ctx)
    for(const p of r.people)must(p,'p',ctx)
    assert('name authors applicant filed bulletin description published approved effective reprint role content citation limit context'.split(' ').includes(r.predicate),ctx+' · тип')
@@ -209,6 +223,7 @@ export function validate(db){
   }else if(r.type==='a'){
    const sid=r.source.split('#')[0]
    must(sid,sid.startsWith('r-')?'r':'s',ctx)
+   assert(!db[sid].scope,ctx+' · источник не допущен к выпуску')
    if(r.source.includes('#'))loc(r.source,ctx)
    const parents=new Set([ctx])
    let p=r.parent
@@ -258,6 +273,8 @@ export function validate(db){
    assert(/^\d{4}(-\d\d(-\d\d)?)?$/.test(db[r.date].value),ctx+' · дата')
   }
  }
+ validateResearch(db)
+ validateReleases(db,{preview:true})
  assert(db['f-0023']?.support.some(s=>s.startsWith('s-0007#'))&& !db['f-0023'].support.some(s=>s.startsWith('s-0008#')),'Состав разработчиков подтверждает издание 1999 года')
  assert(db['f-0001']?.support.some(s=>s.startsWith('s-0001#')),'Имя требует поля 72')
  assert(all(db,'w').length>=6&&db['ru:b-0001'],'Неполный корпус')
@@ -285,7 +302,7 @@ export function readiness(db){
   const blocks=all(db,'b').filter(b=>b.lang===l)
   const stale=blocks.filter(b=>b.fingerprint!==fingerprint(db,b)||b.status==='stale').map(b=>b.id)
   const excluded=blocks.filter(b=>['withdrawn','draft'].includes(b.status)).map(b=>b.id)
-  const sourceChanges=all(db,'s').filter(r=>stamps[r.id]?.[l]!==bibliographyHash(db,r.id,l)).map(r=>r.id)
+  const sourceChanges=siteSources(db).filter(r=>stamps[r.id]?.[l]!==bibliographyHash(db,r.id,l)).map(r=>r.id)
   return [l,{stale,sourceChanges,excluded,preview:!stale.length&&!sourceChanges.length&&!excluded.length,approved:blocks.every(b=>b.status==='approved')&&!stale.length&&!sourceChanges.length}]
  }))
 }

@@ -1,3 +1,5 @@
+import {featuredCorrection,validateReleases} from '../tools/releases.mjs'
+import {siteSources} from '../tools/evidence.mjs'
 import {all,read,write,unique,languages,summaries,locator,readiness,mediaFor,mediaLang,reading,mediaFiles,portraitBytes,load,safeMirror,accessCopy} from '../tools/model.mjs'
 import {workBlock} from '../tools/graph.mjs'
 import {ui} from '../i18n/ui.mjs'
@@ -11,6 +13,10 @@ import {contributions,invitation,requestLink,emailPage} from './community.mjs'
 import {discovery,channels,projectSegment,publication} from '../tools/community.mjs'
 import {community} from '../i18n/community.mjs'
 import {questions} from '../i18n/research.mjs'
+import {bioImpact,bioReading,createImpact,impactPage,recent} from './impact.mjs'
+import {pdfs} from './impact-data.mjs'
+import {assertApproved} from './impact-approval.mjs'
+import {literaturePreview} from './literature.mjs'
 import path from 'node:path'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -41,7 +47,7 @@ function makePage(db,l,p,locales,cfg){
  const t=ui(l), titleOf=w=>workBlock(db,w.id,l).title
  const itemsOf=all(db,'b').filter(b=>b.lang===l&&!b.work)
  const allWorks=all(db,'w').sort((a,b)=>db[a.date].value.localeCompare(db[b.date].value))
- const studies=all(db,'s')
+ const studies=siteSources(db)
  const copies=Object.groupBy(mediaFor(db,l),a=>a.source.split('#')[0])
  const translation=s=>copies[s.id]?.find(a=>mediaLang(a))
  const languagesPage=p===''
@@ -65,7 +71,10 @@ function makePage(db,l,p,locales,cfg){
   const label=slug==='vsn'?'':(s.id==='s-0001'||s.id==='s-0003'?x.record:x.scan)+' · '
   return label+work.number+' · '+titleOf(work)
  }
+ const localResearch=!notFound&&!languagesPage&&cfg.research?.[l]
+ const extra=localResearch&&localResearch.paths.includes(p)
  const nav=[['biography',t.bio],['works',t.works],['people',c.people],['sources',t.sources],['research',c.research],['about',t.about],['contact',c.contact]]
+ if(localResearch&&!languagesPage&&!notFound)nav.splice(2,0,['practice',localResearch.t('Применение')])
  const toc=[],notes=[],pins=new Map()
  const link=(part,title,extra='')=>`<a href="${href(part)}" ${extra}>${esc(title)}</a>`
  const documents=s=>{
@@ -126,20 +135,29 @@ function makePage(db,l,p,locales,cfg){
    const f=db[e.date],wr=db[e.work]
    return `<li><time datetime="${f.value}">${esc(iso(f.value,l))}</time><div>${esc(t[f.predicate]||e.kind)}${w?'':' · '+workLink(wr,wr.number||titleOf(wr))}${cite([f.key])}</div></li>`
  })}</ol>`
- const languageTarget=languagesPage||notFound?'biography':p
- const langs=()=>items(locales,k=>`<a href="${href(languageTarget,k)}" hreflang="${k}" lang="${k}"${k===l&&languageTarget===p?' aria-current="page"':''}>${ui(k).lang}</a>`)
+ const languageTarget=k=>languagesPage||notFound?'biography':p
+ const langs=()=>items(locales,k=>`<a href="${href(languageTarget(k),k)}" hreflang="${k}" lang="${k}"${k===l&&languageTarget(k)===p?' aria-current="page"':''}>${ui(k).lang}</a>`)
  const ctx={db,l,p,settings,link,sourceLink,workLink,section,esc,href,rel,t,external}
+ const research=localResearch&&localResearch.make(href)
  const subject=ui(l).name
  let title=subject,heading=t.intro,main='',aside='',desc=t.field,article=false
  if(languagesPage||notFound){
   title=notFound?'404':t.name
   heading=t.archive
   main=`<p class="intro">${esc(t.field)}</p><ul class="choose">${items(locales,k=>`<li><a lang="${k}" href="${href('biography',k)}"><b>${ui(k).lang}</b><span>${ui(k).name}</span><span aria-hidden="true">→</span></a></li>`)}</ul>`
+ }else if(extra){
+  ;({title,heading,desc,main}=impactPage(research,p))
  }else if(p==='biography'){
   article=true
   desc=plain(itemsOf[0]).split(/\n\s*\n/,1)[0]
   main=`<div id="${itemsOf[0].id}" class="intro">${body(itemsOf[0])}</div>`
-  for(const b of itemsOf.slice(1))main+=section(b.id,b.title,body(b))
+  const draft=cfg.literature&&l==='ru'?literaturePreview(db,esc):null
+  for(const b of itemsOf.slice(1)){
+   const reading=b.id==='b-0008'?(research?bioReading(research):draft?.summary||''):''
+   main+=section(b.id,b.title,body(b)+reading)
+   if(research&&b.id==='b-0007')main+=bioImpact(research,section)
+  }
+  if(draft)main+=section('literature',draft.title,draft.timeline)
   main+=spellings(ctx,locales)
   if(l==='ru'&&cfg.localBio){
    const [headline,...paragraphs]=cfg.localBio.trim().split(/\r?\n\s*\r?\n/)
@@ -221,6 +239,9 @@ function makePage(db,l,p,locales,cfg){
  if(p==='biography'||p.startsWith('people/')||p.startsWith('works/'))main+=invitation(ctx)
  if(['about','research','contact','corrections'].includes(p))main+='<p class="actions">'+link('contribute',x.guide)+' →</p>'
  if(p.startsWith('sources/'))main+='<p class="actions">'+requestLink(ctx,'correction',c.suggest)+'</p>'
+ if(research&&p==='biography')main+=recent(research,section)
+ if(research&&p==='corrections')main+='<p>'+link('history',research.t('История изменений')+' →')+'</p>'
+ if(research&&p.startsWith('works/'))main+='<p class="impact-guide">'+link('practice',research.t('Применение'))+' · '+link('literature',research.t('Публикации и аналоги'))+'</p>'
  function citeStatic(f){return ' '+sourceLink(f.support[0],'↗')}
  const menu=items(nav,([dest,label])=>link(dest,label,(p===dest||p.startsWith(dest+'/'))?'aria-current="page"':''))
  const tocHtml=items(toc,([id,name])=>`<li><a href="#${id}">${esc(name)}</a></li>`)
@@ -247,13 +268,18 @@ function makePage(db,l,p,locales,cfg){
  if(p==='people'||p==='research')ld['@type']='CollectionPage'
  const alts=items(pageVariants(p,locales),([lang,to])=>'<link rel="alternate" hreflang="'+lang+'" href="'+absolute(to)+'">')
  const search=searchData(db,l,href,locales,localSourceTitle,translation)
+ if(research&&!notFound&&!languagesPage)for(const r of localResearch.extra){
+  const [to,id]=r.route.split('#')
+  search.push({...r,href:href(to)+(id?'#'+id:'')})
+ }
+ const assets=research&&(!languagesPage&&!notFound)?'<link rel="stylesheet" href="'+rel('impact.css')+'"><script defer src="'+rel('impact.js')+'"></script>':''
  return {file,html:`<!doctype html>
 <html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(headline)}</title><meta name="description" content="${esc(summary)}"><meta name="robots" content="${cfg.indexable&&!notFound?'index,follow':'noindex,nofollow'}">
 ${verificationTags(canonical,cfg.indexable)}<link rel="canonical" href="${canonical}">${alts}
 <meta property="og:type" content="${article?'article':'website'}"><meta property="og:title" content="${esc(headline)}"><meta property="og:description" content="${esc(summary)}"><meta property="og:url" content="${canonical}">
 <script type="application/ld+json">${json(ld)}</script>
-<link rel="icon" href="${rel('mark.svg')}"><link rel="stylesheet" href="${rel('style.css')}"><script defer src="${rel('search.js')}"></script></head>
+<link rel="icon" href="${rel('mark.svg')}"><link rel="stylesheet" href="${rel('style.css')}"><script defer src="${rel('search.js')}"></script>${assets}</head>
 <body id="top"><a class="skip" href="#main">${t.skip}</a>
 <header><div class="mast wrap"><a href="${href('biography')}" class="brand">${mark}<span>${esc(t.brand)}<small>${esc(t.archive)}</small></span></a>
 <nav class="menu" aria-label="${t.nav}">${menu}</nav>
@@ -263,7 +289,7 @@ ${verificationTags(canonical,cfg.indexable)}<link rel="canonical" href="${canoni
 <dialog aria-labelledby="search-title"><form method="dialog"><h2 id="search-title">${t.search}</h2><button aria-label="${t.back}">×</button></form>
 <label for="q">${t.hint}</label><input id="q" type="search" autofocus autocomplete="off" placeholder="SU593140A1"><p id="count" role="status"></p><ul id="hits"></ul></dialog>
 <script type="application/json" id="records">${json({search,none:t.noresults})}</script>
-<main class="wrap grid${toc.length?'':' simple'}${photo?' with-portrait':''}" id="main"><div class="hero"><div class="cap">${esc(heading)}</div><h1>${esc(form||title)}</h1>${form?'<p lang="ru" class="record-name">'+esc(title)+'</p>':''}</div>
+<main class="wrap grid${toc.length?'':' simple'}${photo?' with-portrait':''}${extra?' impact-page':''}" id="main"><div class="hero"><div class="cap">${esc(heading)}</div><h1>${esc(form||title)}</h1>${form?'<p lang="ru" class="record-name">'+esc(title)+'</p>':''}</div>
 ${photo}${toc.length?`<nav aria-label="${t.contents}" class="toc"><div><h2>${t.contents}</h2><ol>${tocHtml}</ol></div></nav>`:''}
 <article>${toc.length?`<details class="mobile-toc"><summary>${t.contents}</summary><ol>${tocHtml}</ol></details>`:''}${main}</article>
 ${aside?`<aside>${aside}</aside>`:''}</main>
@@ -290,7 +316,7 @@ function searchData(db,l,href,locales,localSourceTitle,translation){
   ['people',peopleLabel(l),c.people],
   ['contact',c.family,[c.by,d.invitation,names,across(k=>[community[k].family,discoveryText[k].contact,discoveryText[k].place])]],
   ['contribute',d.guide,[guide[l].intro,names,across(k=>[guide[k].title,discoveryText[k].guide])]],
-  ['corrections',t.issue,[c.standards,c.changed,c.change,names,across(k=>[community[k].suggest,ui(k).issue])]],
+  ['corrections',t.issue,[c.standards,c.changed,featuredCorrection(db,l).summary,names,across(k=>[community[k].suggest,ui(k).issue])]],
   ['research',c.research,[c.intro,names,across(k=>discoveryText[k].research)]],
   ['about',t.about,t.method1]
  ])index.push({route,label,words:[words].flat().join(' '),href:href(route)})
@@ -301,21 +327,38 @@ function searchData(db,l,href,locales,localSourceTitle,translation){
   const people=w.authors.flatMap(f=>db[f].people.flatMap(k=>[db[k].name,...personForms(db[k],l)]))
   index.push({route:'works/'+w.slug,label:b.title,href:href('works/'+w.slug),exact:workIdentifiers(w),words:[w.title,w.slug,names,across(k=>workBlock(db,w.id,k).title),b.body.replace(/\[@.*?\]|\{\{.*?\}\}/g,''),...people].join(' ')})
  }
- for(const s of [...all(db,'s'),...all(db,'r')]){
+ for(const s of [...siteSources(db),...all(db,'r')]){
   index.push({route:'sources/'+s.id,label:localSourceTitle(s),href:href('sources/'+s.id),words:[s.title,s.identifier,s.year,s.publisher||s.edition,s.author,translation(s)?.credit].join(' ')})
  }
  return index
 }
 export function build(db,output='dist',cfg={origin:'https://preview.invalid',base:'/'}){
+ assert(!cfg.research,'Рабочие данные формируются только в локальном режиме')
+ if(cfg.impact)assert(!cfg.indexable&&!cfg.localBio&&!cfg.literature&&cfg.origin==='https://preview.invalid'&&cfg.base==='/'&&
+  output==='.generated/impact-preview','Раздел применения доступен только в локальном предпросмотре')
+ if(cfg.literature)assert(!cfg.indexable&&!cfg.localBio&&cfg.origin==='https://preview.invalid'&&cfg.base==='/'&&
+  output==='.generated/literature-preview','Черновик литературы доступен только в отдельной локальной сборке')
  if(cfg.localBio)assert(cfg.origin==='https://preview.invalid'&&cfg.base==='/', 'Только локальный предпросмотр')
  assert(/^https:\/\/[a-z0-9.-]+$/i.test(cfg.origin))
  assert(cfg.base==='/'||cfg.base.startsWith('/')&&cfg.base.endsWith('/')&&cfg.base.slice(1,-1).split('/').every(projectSegment))
  const status=readiness(db)
- if(cfg.indexable)assertRelease(db,status,cfg,cfg.settings||publication)
+ if(cfg.indexable){
+  assertRelease(db,status,cfg,cfg.settings||publication)
+  validateReleases(db)
+ }
  assert(status.ru.preview,'Нужна сверка исходного текста')
  const locales=languages.filter(l=>status[l].preview)
- const paths=['biography','works','sources','about','corrections','research','contact','contribute','people',...peopleIds(db).map(id=>'people/'+id),...all(db,'w').map(w=>'works/'+w.slug),...[...all(db,'s'),...all(db,'r')].map(s=>'sources/'+s.id)]
+ const paths=['biography','works','sources','about','corrections','research','contact','contribute','people',...peopleIds(db).map(id=>'people/'+id),...all(db,'w').map(w=>'works/'+w.slug),...[...siteSources(db),...all(db,'r')].map(s=>'sources/'+s.id)]
  const pages=[...locales.flatMap(l=>paths.map(p=>[l,p])),['ru',''],['ru','404']]
+ const showResearch=cfg.impact||cfg.edition
+ if(showResearch){
+  if(cfg.edition){
+   assert(!cfg.impact&&!cfg.literature&&!cfg.localBio&&locales.length===languages.length)
+   assertApproved(db)
+  }
+  cfg={...cfg,research:Object.fromEntries(locales.map(l=>[l,createImpact(db,esc,l)]))}
+  for(const l of locales)for(const name of cfg.research[l].paths)pages.push([l,name])
+ }
  const rendered=pages.map(([l,p])=>makePage(db,l,p,locales,cfg))
  const temp=fs.mkdtempSync('.generated/bundle-')
  for(const {file,html} of rendered)write(path.join(temp,file),html)
@@ -327,7 +370,7 @@ export function build(db,output='dist',cfg={origin:'https://preview.invalid',bas
  write(temp+'/LICENSE.txt','Only original software is licensed under MIT. Editorial content, translations, the project emblem, photographs and documents are excluded.\n\n'+read('LICENSES/MIT.md'))
  if(!cfg.indexable)write(temp+'/robots.txt','User-agent: *\nDisallow: /\n')
  else if(cfg.base==='/')write(temp+'/robots.txt','User-agent: *\nAllow: /\nSitemap: '+cfg.origin+'/sitemap.xml\n')
- for(const asset of ['style.css','search.js','letter.js'])write(path.join(temp,asset),'/*! MIT · Copyright (c) 2026 Nikolai Krikunov Archive contributors · LICENSE.txt */\n'+read('site/'+asset))
+ for(const asset of ['style.css','search.js','letter.js',...(showResearch?['impact.js','impact.css']:[])])write(path.join(temp,asset),'/*! MIT · Copyright (c) 2026 Nikolai Krikunov Archive contributors · LICENSE.txt */\n'+read('site/'+asset))
  write(temp+'/mark.svg',read('assets/mark.svg'))
  fs.writeFileSync(path.join(temp,portrait.file),portraitBytes())
  write(temp+'/sitemap.xml',cfg.indexable?sitemap(rendered.map(r=>r.file),cfg.origin,cfg.base,locales):'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n')
@@ -336,7 +379,7 @@ export function build(db,output='dist',cfg={origin:'https://preview.invalid',bas
   fs.mkdirSync(path.join(temp,'documents'),{recursive:true})
   fs.writeFileSync(path.join(temp,'documents',path.basename(asset)),bytes)
  }
- verify(temp,db,cfg.base)
+ verify(temp,db,cfg.base,showResearch)
  assert(output==='dist'||output.startsWith('.generated/')&&!output.includes('..'))
  if(fs.existsSync(output)){
   assert(!fs.lstatSync(output).isSymbolicLink())
@@ -347,7 +390,7 @@ export function build(db,output='dist',cfg={origin:'https://preview.invalid',bas
  }else fs.renameSync(temp,output)
  return rendered.length+(email?1:0)
 }
-export function verify(folder,db=load(),basePath='/'){
+export function verify(folder,db=load(),basePath='/',impact=false){
  let bytes=0
  const documents=mediaFiles(db)
  const mirrors=Object.fromEntries(languages.map(l=>[l,Object.groupBy(mediaFor(db,l).filter(a=>a.mirror),a=>a.source.split('#')[0])]))
@@ -384,6 +427,12 @@ export function verify(folder,db=load(),basePath='/'){
     clean=clean.replace(row,()=>row.replace('href="'+esc(a.mirror)+'"',''))
    }
    checked=src.replace(copies,()=>clean)
+  }
+  if(impact&&/^(?:ru|en|de|es|ja)\/(biography|practice|incidents|statistics|geography|literature|briefs)\/index\.html$/.test(f)){
+   checked=checked.replace(/<a class="brief" rel="noreferrer" href="([^"]+)">/g,(tag,u)=>{
+    assert(pdfs[f.split('/')[0]].has(u),f+' · неизвестная справка')
+    return '<a>'
+   })
   }
   assert(!/(?:drive|docs)\.google\.com/i.test(checked),f+' · посторонняя ссылка Google Drive')
   if(!f.endsWith('.html'))continue

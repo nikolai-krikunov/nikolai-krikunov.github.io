@@ -9,12 +9,13 @@ export function pageVariants(p,locales){
  const fallback=part==='biography'?'':(locales.includes('en')?'en':locales[0])+'/'+part+'/'
  return [...locales.map(l=>[l,l+'/'+part+'/']),['x-default',fallback]]
 }
-export function sitemap(files,origin,base,locales){
+export function sitemap(files,origin,base,locales,localResearch=false){
  const link=route=>new URL(base+route,origin).href
  const routes=new Set(files.filter(f=>f.endsWith('index.html')).map(f=>f.slice(0,-10)))
  const entries=[...routes].sort().map(route=>{
   const part=route?route.split('/').slice(1,-1).join('/'):''
-  const alternatives=pageVariants(part,locales).map(([lang,dest])=>{
+  const available=localResearch&&part?locales.filter(l=>routes.has(l+'/'+part+'/')):locales
+  const alternatives=pageVariants(part,available).map(([lang,dest])=>{
    assert(routes.has(dest),'Нет локализации '+dest)
    return '<xhtml:link rel="alternate" hreflang="'+lang+'" href="'+link(dest)+'"/>'
   })

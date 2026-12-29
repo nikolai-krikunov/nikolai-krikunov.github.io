@@ -1,0 +1,120 @@
+#practice:target,#recent:target,.impact-page :target:not(body,main,#family){background:transparent;box-shadow:none}
+.impact-page article.case-entry:target,.impact-page tr:target th{box-shadow:inset 3px 0 var(--rust);padding-inline-start:.9rem}
+.grid.simple.impact-page{grid-template-columns:minmax(0,66rem)}
+.impact-page article,.impact-page article *,.proof{min-width:0;overflow-wrap:anywhere}
+.impact-page .hero{margin-bottom:0}
+.impact-page h1{font-size:clamp(2.15rem,4.1vw,3.65rem)}
+.impact-page h2{font-size:clamp(1.55rem,2.6vw,2rem)}
+.impact-page article>p,.case-entry>p,.outcome-example p{max-width:74ch}
+.impact-page [hidden]{display:none!important}
+.impact-nav,.impact-guide,.case-meta,.case-type,.case-links,.case-limit,.proof,.impact-filter,.filter-hint,.impact-ref,.edition-list small,.edition-list time,.impact-page summary,.impact-basis summary,.geo-chart,.impact-page table{font: .96rem/1.55 var(--sans)}
+.impact-nav{display:flex;gap:.5rem 1.35rem;align-items:center;flex-wrap:wrap;line-height:1.35;border-block:1px solid var(--rule);margin:1rem 0;padding:.85rem 0}
+.impact-nav a,.impact-nav strong{padding:.35rem 0;text-decoration:none}
+.impact-nav strong{border-bottom:2px solid var(--rust);color:var(--rust)}
+.impact-nav a:hover,.impact-nav a:focus-visible{text-decoration:underline}
+#practice .impact-nav{column-gap:.8rem;font-size:.92rem;border-bottom:none;padding-bottom:0}
+.impact-page .impact-nav{margin-top:0;border-top:none}
+.impact-guide,.case-links,.case-meta,.case-type,.case-limit,.filter-hint{color:var(--mute);margin:.75rem 0}
+.impact-page .case-intro,.impact-page .intro{margin:1.4rem 0;font-size:1.23rem;line-height:1.55}
+.case-meta{font-weight:600;letter-spacing:.01em}
+.case-type{font-size:.89rem;color:var(--rust);font-weight:570}
+.case-limit{border-inline-start:2px solid var(--rule);padding-inline-start:1rem}
+.impact-page summary,.impact-basis summary{color:var(--blue);font-weight:600;padding-block:.6rem}
+.impact-page summary:hover,.impact-basis summary:hover{text-decoration:underline}
+.impact-ref{font-size:.76rem}
+.impact-basis{margin-top:1rem}
+.impact-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem 1.2rem;padding:1.35rem;background:var(--light);border-block:1px solid var(--rule);margin-top:1.55rem}
+.impact-filter label{font-weight:600}
+.impact-filter select,.impact-filter button{display:block;width:100%;padding:.55rem;border-radius:3px;color:var(--ink);background:var(--paper);border:1px solid #88999d;font:400 1rem/1.3 var(--sans);min-height:2.8rem;margin-top:.25rem}
+.impact-filter div{display:flex;align-items:center;align-self:end;gap:.8rem;flex-wrap:wrap}
+.impact-filter button{width:auto;margin:0;padding-inline:.85rem;color:var(--paper);background:var(--blue);border-color:var(--blue)}
+.impact-filter button:hover{background:var(--ink)}
+.filter-hint{font-size:.88rem}
+.impact-page .case-entry,.brief-entry{margin-top:1.65rem;border-top:1px solid var(--rule);padding:1.25rem 0 0}
+.case-entry h2{margin-bottom:.5rem}
+.case-entry .case-meta{margin-top:0}
+.case-facts{padding-inline-start:1.5rem}
+.case-facts>li{padding-block:.75rem;border-top:1px dotted var(--rule)}
+.case-facts>li::marker{font:1rem var(--sans);color:var(--mute)}
+.case-evidence>ul{padding-left:1.15rem;font-size:1.08rem}
+.proof{margin:.95rem 0;padding-block:.4rem;font-size:.92rem}
+.proof ul,.edition-list,.geo-bars{list-style:none;padding:0;margin:0}
+.proof li{padding:.4rem 0}
+.proof small,.edition-list small,td small{display:block;color:var(--mute);font-size:.88rem;margin-top:.12rem}
+.proof-notes{border-top:1px dotted var(--rule);margin-top:.45rem;padding-top:.6rem;color:var(--mute)}
+.proof-notes a{font-weight:560}
+.impact-page section.brief-entry h2{font-size:1.45rem}
+.edition-list li{display:grid;grid-template-columns:7.1rem minmax(0,1fr);gap:.6rem;padding:.95rem 0;border-block-end:1px solid var(--rule)}
+.edition-list time{color:var(--mute);font-variant-numeric:tabular-nums}
+.edition-change ul{font:1rem/1.6 var(--sans);padding-inline-start:1.25rem}
+.edition-change li{margin:.65rem 0}
+.outcome-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);margin:1.7rem 0;border:1px solid var(--rule)}
+.outcome-totals div{padding:1.2rem;background:var(--light);display:flex;flex-direction:column;justify-content:space-between}
+.outcome-totals dt{font:550 1rem/1.4 var(--sans)}
+.outcome-totals dd{font:2.9rem/1.25 var(--serif);color:var(--blue);margin-top:.5rem}
+.outcome-totals small{display:block;font:.88rem/1.5 var(--sans);color:var(--mute)}
+.outcome-evidence ul{padding-inline-start:1.2rem}
+.outcome-evidence .proof ul{padding:0}
+.geo-chart{margin:1.5rem 0;padding:1.4rem 1.7rem;background:var(--light)}
+.geo-chart figcaption{font-weight:650;margin-bottom:.8rem}
+.geo-bars{display:grid;gap:.35rem}
+.geo-bars li{display:grid;grid-template-columns:minmax(7rem,22%) 1fr 2rem;align-items:center;gap:.5rem}
+.geo-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.geo-bars meter{width:100%;height:1.35rem;border:0;background:transparent}
+.geo-bars meter::-webkit-meter-bar{background:#dce5e4;border:0;border-radius:0}
+.geo-bars meter::-webkit-meter-optimum-value{background:var(--blue)}
+.geo-bars meter::-moz-meter-bar{background:var(--blue)}
+.geo-table,.outcome-table{margin:1.25rem 0;overflow:auto;container-type:inline-size}
+.impact-page table{width:100%;border-spacing:0;table-layout:fixed}
+.impact-page caption{font-weight:600;text-align:left;padding:.5rem 0 .85rem}
+.impact-page th,.impact-page td{vertical-align:top;text-align:left;border-bottom:1px solid var(--rule);padding:.9rem .7rem}
+.impact-page thead th{background:var(--ink);color:var(--paper);position:sticky;top:0;z-index:2}
+.impact-page tbody th{font-weight:600;background:var(--light);position:sticky;left:0;z-index:1}
+.impact-page tr:target th{background:transparent}
+.impact-page td summary{padding:.18rem 0}
+.impact-page td p{margin:.6rem 0}
+.impact-page td .proof{margin:.25rem 0;padding:0}
+.impact-page td .proof,.impact-page td .proof small{font-size:.86rem}
+.impact-page td .proof a{display:inline}
+.impact-page .outcome-table thead th:nth-child(2){width:15%}
+.impact-page .outcome-table thead th:nth-child(4){width:34%}
+.impact-page .geo-table thead th:last-child{width:34%}
+@container (width < 51rem){
+ .impact-page :is(table,tbody,tr,th,td,caption){display:block}
+ .impact-page thead{display:none}
+ .impact-page tr{margin-block:.75rem 1.6rem;border:1px solid var(--rule)}
+ .impact-page tbody th{position:static;font-size:1.05rem}
+ .impact-page td::before{display:block;content:attr(data-label);font-weight:650;color:var(--mute);margin-bottom:.2rem}
+ .impact-page td{border-bottom:0}
+ .impact-page td+td{padding-top:.1rem}
+}
+@media(max-width:54rem){
+ .impact-filter,.outcome-totals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .impact-nav{gap:.4rem 1rem}
+}
+@media(max-width:38rem){
+ .impact-filter{grid-template-columns:minmax(0,1fr);gap:.55rem;padding:1rem}
+ .outcome-totals div,.geo-chart{padding:.85rem}
+ .outcome-totals small{font-size:.79rem}
+ .outcome-totals dt{font-size:.93rem}
+ .impact-page .case-intro,.impact-page .intro{font-size:1.12rem}
+ .edition-list li{display:block}
+}
+@media print{
+ .impact-nav,.impact-filter,.filter-hint,.impact-ref{display:none}
+ .impact-page .geo-table,.impact-page .outcome-table{overflow:visible;container-type:normal}
+ .impact-page table,.impact-page :is(thead,tbody){display:block}
+ .impact-page thead{display:none}
+ .impact-page :is(tbody th,td,tr){position:static;display:block;padding:.4rem .15rem;border:none}
+ .impact-page tbody tr{border-top:1pt solid #555}
+ .impact-page td::before{display:block;content:attr(data-label);font-weight:bold}
+ .impact-page :is(table,summary,.proof,.proof small,.impact-guide,.case-type,.case-limit){font-size:9pt}
+ .case-entry,.outcome-evidence,.case-facts>li,.edition-change{break-inside:auto}
+ .proof li,.geo-bars,.outcome-totals{break-inside:avoid}
+ .impact-page *{color:#111}
+ .impact-page .proof,.impact-page td .proof{margin:.25rem 0}
+ .impact-page a[href^="http"]{text-decoration:underline}
+ .impact-page .outcome-totals dd{font-size:18pt}
+ .impact-page h1{font-size:20pt}
+ .impact-page h2{font-size:15pt}
+}

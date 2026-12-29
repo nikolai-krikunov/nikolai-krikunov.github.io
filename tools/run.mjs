@@ -1,4 +1,6 @@
 import fs from 'node:fs'
+import {checkHistoryTargets} from './history.mjs'
+import {researchTypes} from './evidence.mjs'
 import assert from 'node:assert/strict'
 import {load,validate,inspectFiles,readiness,all,read,stamp,write,hash,bibliographyHash,languages} from './model.mjs'
 import {graph,walk,diff,indexes,find,checkDocs} from './graph.mjs'
@@ -30,13 +32,16 @@ if(cmd==='impact'){
 }else{
  inspectFiles()
  validate(db)
- if(cmd==='review-sources'){
+ if(cmd==='statistics'){
+  const {exportStats}=await import('./statistics.mjs')
+  exportStats(db)
+ }else if(cmd==='review-sources'){
   assert(args.length>1&&args.shift()==='--reviewed')
   const file='i18n/source-checks.json'
   const states=fs.existsSync(file)?JSON.parse(read(file)):{}
   for(const k of args){
    const [lang,id]=k.split(':')
-   assert(languages.includes(lang)&&db[id]?.type==='s')
+   assert(languages.includes(lang)&&db[id]?.type==='s'&&!db[id].scope)
    ;(states[id]??={})[lang]=bibliographyHash(db,id,lang)
   }
   write(file,states)
@@ -48,7 +53,7 @@ if(cmd==='impact'){
   indexes(db,cmd==='index')
   if(cmd!=='index')checkDocs()
   const g=graph(db),status=readiness(db)
-  const counts=Object.fromEntries(['w','s','r','p','ev','f','b','a'].map(t=>[t,all(db,t).length]))
+  const counts=Object.fromEntries(['w','s','r','p','ev','f','b','a',...researchTypes,'rel'].map(t=>[t,all(db,t).length]))
   write(root+'dependencies.json',g)
   write(root+'languages.json',status)
   if(cmd==='snapshot'){
@@ -65,22 +70,33 @@ if(cmd==='impact'){
     assert(fs.lstatSync(source).isFile(),'Проверьте файл дополнения')
     cfg.localBio=read(source)
    }
+   cfg.literature=args.includes('--literature-preview')
+   cfg.impact=args.includes('--impact-preview')
    const pagesPreview=args.includes('--pages-preview')
    const release=args.includes('--pages-offline')
    assert(!(release&&pagesPreview),'Укажите один режим Pages')
-   const output=pagesPreview?'.generated/pages-preview':release?'.generated/pages-offline':'dist'
+   if(cfg.literature)assert(!release&&!pagesPreview&&!cfg.localBio&&!process.env.PREVIEW_ORIGIN&&!process.env.BASE_PATH,'Режим для локальной вычитки главы')
+   if(cfg.impact)assert(!cfg.literature&&!release&&!pagesPreview&&!cfg.localBio&&!process.env.PREVIEW_ORIGIN&&!process.env.BASE_PATH,'Для исследования нужен отдельный локальный просмотр')
+   cfg.edition=!cfg.impact&&!cfg.literature&&!cfg.localBio
+   const output=cfg.impact?'.generated/impact-preview':cfg.literature?'.generated/literature-preview':pagesPreview?'.generated/pages-preview':release?'.generated/pages-offline':'dist'
    if(pagesPreview||release){
     assert(!cfg.localBio&&!process.env.PREVIEW_ORIGIN&&!process.env.BASE_PATH,'Сборка Pages несовместима с семейной вставкой и подменой адреса')
     channels()
     Object.assign(cfg,pagesLocation(publication),{indexable:release})
    }
    const pages=build(db,output,cfg)
+   if(cfg.impact){
+    const files=fs.readdirSync(output,{recursive:true}).filter(f=>f.endsWith('index.html'))
+    const {origin,base}=pagesLocation(publication)
+    write(root+'impact-sitemap-candidate.xml',sitemap(files,origin,base,languages.filter(l=>status[l].preview),true))
+   }
+   if(release)console.log('Ссылки журнала на страницы и фрагменты',checkHistoryTargets(db,output))
    if(pagesPreview){
     const files=fs.readdirSync(output,{recursive:true}).filter(f=>f.endsWith('index.html'))
     write(root+'pages-sitemap-candidate.xml',sitemap(files,cfg.origin,cfg.base,languages.filter(l=>status[l].preview)))
     console.log('Локальный макет Pages ·',cfg.origin+cfg.base,'·',files.length,'адресов для сверки. Индексация отключена.')
    }
-   console.log(pages,'HTML',verify(output,db,cfg.base))
+   console.log(pages,'HTML',verify(output,db,cfg.base,cfg.impact||cfg.edition))
   }else if(cmd==='check'){
    for(const [lang,s] of Object.entries(status))assert.equal(s.stale.length+s.sourceChanges.length,0,lang+' · устарели '+[...s.stale,...s.sourceChanges].join(', '))
    console.log('Схемы, индексы, источники, внутренние связи и статусы сверены')

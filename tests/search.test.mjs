@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {runInNewContext} from 'node:vm'
+import {siteSources} from '../tools/evidence.mjs'
 import {all,languages,load,publicMedia,read} from '../tools/model.mjs'
 import {channels} from '../tools/community.mjs'
 import {pagesLocation,searchNames} from '../site/indexing.mjs'
@@ -82,7 +83,7 @@ test('across languages, exact author names and work identifiers outrank mentions
 test('each translated source is searchable by its page heading and original title',()=>{
  for(const l of languages){
   const {rows,find}=reader(l)
-  for(const s of [...all(db,'s'),...all(db,'r')]){
+  for(const s of [...siteSources(db),...all(db,'r')]){
    const row=rows.find(r=>r.route==='sources/'+s.id)
    const page=read(preview+'/'+l+'/'+row.route+'/index.html')
    const encoded=row.label.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')

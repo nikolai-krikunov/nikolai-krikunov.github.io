@@ -1,0 +1,418 @@
+{
+  "equipment-in-service": {
+    "en": {
+      "title": "Evidence on equipment in service",
+      "drive": "1gJ0XPlkXrGkiswJJ-V9CZiLLN3fGdFz9",
+      "sha256": "767492f4443d885499c9e3b8b5567da6b20eb9443445e98ad79213d6db6b093e",
+      "bytes": 99457
+    },
+    "de": {
+      "title": "Geräte im Betrieb",
+      "drive": "1R9qDUL_b1_h9-H0m0SIrILfDvEDJESH_",
+      "sha256": "a8338b13bee1dfa27eef67b54ef2abc650d8b066ff55741af1ee74c9516a24df",
+      "bytes": 99914
+    },
+    "es": {
+      "title": "Equipos en servicio",
+      "drive": "1xvODlEmtLQERFSrrCgh1ZuH5CJ__OsXc",
+      "sha256": "001b4c40811dd6034ec601b0286487a2ca67b2ad04a5636be92c2c30f0d5b8ed",
+      "bytes": 100284
+    },
+    "ja": {
+      "title": "設備の運用を示す記録",
+      "drive": "1XGfVXQBRiqvLBC_wIpV5Ul7sSInIpb6f",
+      "sha256": "11d41a5e01c875d6e5768094aee09c294dead578b50d701dc581b2d3e88008cf",
+      "bytes": 145823
+    }
+  },
+  "car-park-monitoring": {
+    "en": {
+      "title": "Carbon monoxide monitoring in car parks",
+      "drive": "1MW2ZaITyVcM-bFLLsfpiDeCZ-xdwDulW",
+      "sha256": "8e58d538c782dfcac30471325b29173bb4bfa818f3605a3044b6bc0b523be75b",
+      "bytes": 101454
+    },
+    "de": {
+      "title": "Kohlenmonoxidüberwachung in Parkgaragen",
+      "drive": "1_FZ-WKLjXoEJ7U4zycMcUB4VZQLs3Idv",
+      "sha256": "6c52505a292e2949a3b6152e9c0b3e9f1eca521c11930ee34c0f32bc2af3d337",
+      "bytes": 101969
+    },
+    "es": {
+      "title": "Control del monóxido de carbono en aparcamientos",
+      "drive": "1mJUSRw_0gnptSg1VA0VkJW9OlRbcZI39",
+      "sha256": "0d32c5cdcb73ee83fa0506b8e7f6094cb23ce2694786c2ee6dd6383a4ceeb78b",
+      "bytes": 102361
+    },
+    "ja": {
+      "title": "駐車場の一酸化炭素監視",
+      "drive": "1dyvKeMrJk5CGsS6Nq5G_l5z_cST8a2XV",
+      "sha256": "b5c90987ebbcd3494bff5ad176b5cf1823da5d47909b393a2907563ca65d01d7",
+      "bytes": 144970
+    }
+  },
+  "industrial-designs": {
+    "en": {
+      "title": "Sensor placement in industrial designs",
+      "drive": "1fQ2npwFODlB3JWakucRJZ5a1ttiE7Cxt",
+      "sha256": "7e482fd7f4a9c97acd848d3a446b4fad373346f445ad39f5f666bb475bde0a73",
+      "bytes": 105719
+    },
+    "de": {
+      "title": "Anordnung von Sensoren in Industrieprojekten",
+      "drive": "1ON-rdBxyRDYxu1lBEB1Y9wgiKXw07XNT",
+      "sha256": "c099aeef778bac704fa8748607d4ece7d62e40151aaca5aa583c30f9f85b5f60",
+      "bytes": 105923
+    },
+    "es": {
+      "title": "Ubicación de sensores en proyectos industriales",
+      "drive": "1F3Oq8gL_JKskaFZQVRoJBcQUSTkfw_A1",
+      "sha256": "72980afedd30d69e5513d9f02f2f2ccf0edf8acb5207ddbb99339786336c5e90",
+      "bytes": 106491
+    },
+    "ja": {
+      "title": "産業施設の設計におけるセンサーの配置",
+      "drive": "1xpW0zjSbmIOmrAFX2EYr3qHYlWlyeUOg",
+      "sha256": "665bfa053b422f8fb152f22234b99fd8b297814a0c2ff2d310aaab2d15cf790e",
+      "bytes": 151059
+    }
+  },
+  "composting-plants": {
+    "en": {
+      "title": "Gas monitoring during waste composting",
+      "drive": "1IWrldx-OKNDYRDM8bHRQz0ExyJXE0x69",
+      "sha256": "06da7248a0e4e50e77ba48bc2565fd9c1567d98b32e815dd7229c449397ff98e",
+      "bytes": 99192
+    },
+    "de": {
+      "title": "Gasüberwachung bei der Kompostierung von Abfällen",
+      "drive": "1CV6E_2Ycnf_R13JuxjRO3TccnpcCyIyP",
+      "sha256": "0819d8465105dd57b94e78925a335123ce933df7f15e857ac2c77b0303548c87",
+      "bytes": 99793
+    },
+    "es": {
+      "title": "Control de gases en el compostaje de residuos",
+      "drive": "1p5komxh0i_8MrIX0MOnQEshVQChDPU2d",
+      "sha256": "3c1ef10f393166f329f873ec78c33db1b421be2c3fb69d63427f016d9b3bf5ed",
+      "bytes": 99971
+    },
+    "ja": {
+      "title": "廃棄物の堆肥化に伴うガスの監視",
+      "drive": "1pkyoXEEovgxP7fpNCdawEGdJOPkYVoBU",
+      "sha256": "f90b4722b17d9219a5180b7ff092babe3ced92298aeddbe07cf7d7342a71e1f2",
+      "bytes": 144662
+    }
+  },
+  "ammonia-unloading": {
+    "en": {
+      "title": "Ammonia leaks during unloading",
+      "drive": "1quasQBhuje6JURKJtXW_EDFOR97kzbnM",
+      "sha256": "c4886ac7cd0f441d9b9713d3512cde7706b01b85af3c43b9ef5820652c0bfe2f",
+      "bytes": 94157
+    },
+    "de": {
+      "title": "Ammoniaklecks beim Entladen",
+      "drive": "1tUGXlG9lc4OjJ3wScYd9I9PVXw7LfsQx",
+      "sha256": "1000bc5af76a4165261a84fa7570a3c8f8e7f969022e885808c1c6355e741ed4",
+      "bytes": 94611
+    },
+    "es": {
+      "title": "Fugas de amoníaco durante la descarga",
+      "drive": "1OdqkBvC5ToFcJ7I8KT7ioMJhZJC_Tt9Z",
+      "sha256": "5636c6f14770f406233578eb4167f07c0efda799ec4c333579c18210542cf176",
+      "bytes": 94816
+    },
+    "ja": {
+      "title": "荷下ろし中のアンモニア漏れ",
+      "drive": "1oL61A3zXxi-g9qOQoj_4e92JGXxTflB6",
+      "sha256": "70e573ba1f9f35bfb21e4c3f6bed044c81fd67526e7cb36ba918a1780b0c3a76",
+      "bytes": 133244
+    }
+  },
+  "evacuation-counts": {
+    "en": {
+      "title": "Counting evacuees",
+      "drive": "1BBx13OlyUAQH3LU4I-eXaFqXqWO-ZMGF",
+      "sha256": "f4659e5a96004f96c6ff20cdb8a704411ef11da02cf9959ff2dd01bdd9ea81ab",
+      "bytes": 105035
+    },
+    "de": {
+      "title": "Zahlen zur Evakuierung",
+      "drive": "1ZBUIGbAzmhVb3TVaypNxOFw4egJr3ixI",
+      "sha256": "7175ff37a1c31a00570f69f894603d04905c3bafd02086db399fd8cfd36d4a69",
+      "bytes": 105805
+    },
+    "es": {
+      "title": "Cómo se contabilizó a los evacuados",
+      "drive": "11tHOWf9ki8A6AxISOEgsVcqqTOGvhprQ",
+      "sha256": "01682ddada76beb80bd823b6afa977cf2d5cf891d21b691e384529a9efc3dfdb",
+      "bytes": 105735
+    },
+    "ja": {
+      "title": "避難した人数の読み方",
+      "drive": "1fDIMhOJXbqJbsBoEHPjRKuRI0ju7a_gq",
+      "sha256": "04703b0c7d24f84d74a24fb833cbdaed2b01dc5c9626d4a3c754a8d7b8ba53d5",
+      "bytes": 145954
+    }
+  },
+  "refrigeration-alarms": {
+    "en": {
+      "title": "Refrigeration system alarms",
+      "drive": "1g2RBQMmYAy3ry5bpMbB50QOu7ZPpV7fx",
+      "sha256": "bc239f75d5bf82994fba8a1869c77bd857c25066e45632fb4e34b16dfaf45eec",
+      "bytes": 95984
+    },
+    "de": {
+      "title": "Warnmeldungen an Kälteanlagen",
+      "drive": "16IgYfdODvRFUg6sRJjI0ptb2yDnWZS_6",
+      "sha256": "cc711467dde414488577343de3a56506b748a93d224fc548868e2b048befd52c",
+      "bytes": 97008
+    },
+    "es": {
+      "title": "Alarmas en instalaciones frigoríficas",
+      "drive": "1z6fCCSMFk8R_GOQL-7p8Yrt5YL4w2SkH",
+      "sha256": "21f16de0ef129d3723346e3e5037a2cee461abb755eb311b1993e25b1e31aa38",
+      "bytes": 96709
+    },
+    "ja": {
+      "title": "冷凍設備の警報",
+      "drive": "1pR_e1s1FHX0SRJ4Mqsex3eTOFCYfmLEN",
+      "sha256": "fb830478c68a3b78237438f686812dfbe3aa5260fc282b6e49e6c73754f72fe7",
+      "bytes": 139000
+    }
+  },
+  "detector-identification": {
+    "en": {
+      "title": "Identifying the equipment used",
+      "drive": "19OV_--e31L9ugkd5DS-v1ELZwDV6tUTh",
+      "sha256": "12c0d2179a606e29ec5d88ad3e8f7ee4205865e59a27f97c763f85f449a604cf",
+      "bytes": 101460
+    },
+    "de": {
+      "title": "Welche Geräte kamen zum Einsatz?",
+      "drive": "18cec4yMcYDdjGANC7IxBIbFVpX0F74_3",
+      "sha256": "01420c5f6a41e9728d827f2bec417d223d15f955eaf988d23f97401e4b0c35a9",
+      "bytes": 101754
+    },
+    "es": {
+      "title": "Cómo identificar los equipos utilizados",
+      "drive": "1qTR1KDgK0F5gviQj4jg7I6bg_1dJ2uFP",
+      "sha256": "84ad4fe1516bd3e863cceee989d20b9aeb52a766704446c640672d9d7d23d06c",
+      "bytes": 102167
+    },
+    "ja": {
+      "title": "使用機器を特定できるか",
+      "drive": "1-iTBkHTKmFixwgwApYbxHFa1rEMBTfs8",
+      "sha256": "96ddf1e564be5ab2ae4d3004dab87b2ad13020ce2789c99f5805a2cdfabf187c",
+      "bytes": 142549
+    }
+  },
+  "columbus-warning": {
+    "en": {
+      "title": "The Columbus explosion and early warning",
+      "drive": "1MR9ZmCXSz7wny3mK7PIiwAxiHi7WBsCm",
+      "sha256": "0c52171b530b29e8b18b0d03fa8f4ae00420f3c460b541f1058e60042743c1a3",
+      "bytes": 97398
+    },
+    "de": {
+      "title": "Die Explosion in Columbus und die Frühwarnung",
+      "drive": "19EyhmOftDqtKa2I1YpoQFh0fJp3zBmAl",
+      "sha256": "4c031d6fa6035d98196e6b48781464399368f8ccbc8dbddb082773da16270e54",
+      "bytes": 97848
+    },
+    "es": {
+      "title": "La explosión de Columbus y la alerta temprana",
+      "drive": "1fSJRsoxVfajgO8MAG7xmygpL8_shd4LJ",
+      "sha256": "5ba6df0993e8519df8f9334d8a8d617997aa09d731cfcc5598dcb4abc45cc3c2",
+      "bytes": 97988
+    },
+    "ja": {
+      "title": "コロンバスの爆発事故と早期警報",
+      "drive": "1Fyj2Y8SFOJxiB-IuoDm8RhOCErf8Leuo",
+      "sha256": "32432cad45ea600380fb78bcbb039bd1eb3cf49af5ef25d34d182adac19f8108",
+      "bytes": 156288
+    }
+  },
+  "gost-court-records": {
+    "en": {
+      "title": "GOST 12.1.007-76 in court records",
+      "drive": "1YZIp8SWugHsFqfJoHvK24eoMnJsv-XVT",
+      "sha256": "ba9741ed0731518f011af6fb6142e64337e062304acf0209a5c0c1d9952cd924",
+      "bytes": 100763
+    },
+    "de": {
+      "title": "GOST 12.1.007-76 in Gerichtsunterlagen",
+      "drive": "1Ur_neoB5E1vSF6IOE8kLmAjoS_1Kpi1s",
+      "sha256": "aced68ad9841fbe09fc1754c40c1e445d0dc25aa1e7a5383b67dfbdd1cec50e0",
+      "bytes": 101736
+    },
+    "es": {
+      "title": "La norma GOST 12.1.007-76 en los expedientes judiciales",
+      "drive": "1vIa2e_JMEpKPKQPUmA2UJKcX_Zzgxeai",
+      "sha256": "d192e29e73b32796dc3c6e9c6cf3afcc26531ede61aa74e48c9624d8ee71e281",
+      "bytes": 101433
+    },
+    "ja": {
+      "title": "裁判記録におけるGOST 12.1.007-76の扱い",
+      "drive": "1F_0bMcv23eF1WG6CxKvQ-t8-He0Qi_TT",
+      "sha256": "a44ecc8544cf31ea002a728ecc189e2abf22ea4b3229571f9d95568cf0756bbb",
+      "bytes": 143324
+    }
+  },
+  "sewer-atmosphere": {
+    "en": {
+      "title": "Air monitoring during sewer work",
+      "drive": "101qeqxH_HdcDY8YlPnyWv9OIFaUtfbpO",
+      "sha256": "7b8103399b23f6922f083c68e8e06a7c7048c64f3cc7f7fee30e7fc5cd450e00",
+      "bytes": 100772
+    },
+    "de": {
+      "title": "Luftüberwachung bei Arbeiten in der Kanalisation",
+      "drive": "1DcRNimWp55BmVDVKhkhslOaslNc0La1e",
+      "sha256": "8531e1106d719afa7ffc0b7dc6277d124d0edf375fbdb4ab9d286a5fa9cac94f",
+      "bytes": 101804
+    },
+    "es": {
+      "title": "Control del aire en trabajos de alcantarillado",
+      "drive": "1O0h_r1F2VTPh0dCwOqX8XbV52Iw5rDHf",
+      "sha256": "8d105897a932418e5b2ea9a9b92ce9e285f804c54501fa28ca459a123669b05d",
+      "bytes": 101694
+    },
+    "ja": {
+      "title": "下水道作業時の空気の監視",
+      "drive": "1rftm4j4cAo07gIE80TAELg5l9BDteubC",
+      "sha256": "0facf1220cae0758a3b9af3fd6a09d67840d1f1333ade914971badae76c8bd13",
+      "bytes": 146479
+    }
+  },
+  "sewer-incident-counts": {
+    "en": {
+      "title": "Distinguishing casualty groups and separate incidents",
+      "drive": "1BVQOcAXcL-bOuQHty4N1yEWGzi7mG4Ck",
+      "sha256": "2c29c252ee61b997730dbcf3683e639a119c4fda69e4131cfc2a839a326bae5b",
+      "bytes": 100612
+    },
+    "de": {
+      "title": "Personengruppen und einzelne Unfälle unterscheiden",
+      "drive": "19ismqmEX5san7NMgLQispNJnWzlPP43p",
+      "sha256": "f8b1e64a56b5d075f96e7283fddcb2700a317c8019a747ccbec28cd8f8db9c99",
+      "bytes": 101293
+    },
+    "es": {
+      "title": "Cómo distinguir grupos de afectados y accidentes distintos",
+      "drive": "12e3rJihM9i4WWmLJQW8fOa9ppSpLyd0G",
+      "sha256": "03ff0467b8a073322b7dc978236b3aba032dbd3cf090ab77d16afcf1c55b1e1d",
+      "bytes": 101400
+    },
+    "ja": {
+      "title": "被災者の内訳と別々の事故の区別",
+      "drive": "19Jdjeh9I8A5_qgwcRw0sb3RayOQT77ck",
+      "sha256": "b6013877a50dc8807323f2f1e1ca7c8e80026927db5af928784c760c59978097",
+      "bytes": 144876
+    }
+  },
+  "articles-and-attribution": {
+    "en": {
+      "title": "Krikunov's articles and their attribution",
+      "drive": "1FStuzD5T69uh2YBgb54laJ4NDyWcC2vS",
+      "sha256": "990d50e083a9eb7a12847ab37fe209bd4bf95ae87c08f410a325cc97d5c844ad",
+      "bytes": 102244
+    },
+    "de": {
+      "title": "Krikunows Aufsätze und die Prüfung der Autorschaft",
+      "drive": "1Y0ZjC6YN9bhVTgC4RE_6yC7eKRJwOMu5",
+      "sha256": "6dc97292452b541447630986a82fbe0fe2e52ea56fbc4350da6102044fedb21f",
+      "bytes": 103042
+    },
+    "es": {
+      "title": "Los artículos de Krikunov y la verificación de su autoría",
+      "drive": "1R3uvGZnkktKKLIbY8-MIy5a-NpsNIUGA",
+      "sha256": "06f001af54c9549f0498383420406731ab271b214978c6cec1a8d18901a058dd",
+      "bytes": 103171
+    },
+    "ja": {
+      "title": "クリクノフの論文と著者の確認",
+      "drive": "1N2ml6p6fONLRkErx1aUnFHJ-pIw5AVSY",
+      "sha256": "92f6582694cf8d4404271199faadd1ff099db6858fac375a83ee8489ab32e54d",
+      "bytes": 149120
+    }
+  },
+  "patent-searches": {
+    "en": {
+      "title": "Two Soviet inventions in patent searches",
+      "drive": "1m38CiSv0G-xg1kaCo8kMBNNtGg6HFtCM",
+      "sha256": "1f9b9d59fd0057c253caad96c55534fef857b42477359bdf8c28bed620d6332f",
+      "bytes": 101699
+    },
+    "de": {
+      "title": "Zwei sowjetische Erfindungen in Patentrecherchen",
+      "drive": "1Kp7_TpnMz4zJYgb18Q56tNpAwnafpVPo",
+      "sha256": "cb6c00386b7711cc35576c73dd47f0a57f66e225e916aa6d9152d67e9d7701ab",
+      "bytes": 102241
+    },
+    "es": {
+      "title": "Dos invenciones soviéticas en las búsquedas de patentes",
+      "drive": "1PJkxGfylMeNbPBg-DAOCKgfIfHt7SBfq",
+      "sha256": "d0a026a294a481657cb750719d046f416899c6e4e5b07d048eaf4ae3d6c02f95",
+      "bytes": 102655
+    },
+    "ja": {
+      "title": "特許調査で引用されたソ連発明者証2件",
+      "drive": "1Qkp7UL7xgQTRnrQ4F5VbMByEI2nLJKuI",
+      "sha256": "ae8ab722c78d5ac36a450c4c0fb533b9220e6dec8ee7a91639baa05e817a81c9",
+      "bytes": 138012
+    }
+  },
+  "standards-and-sensor-placement": {
+    "en": {
+      "title": "Standards and sensor placement",
+      "drive": "1fXgya9ToNApzgUCjjDuMhqNKqYF14eQB",
+      "sha256": "9d17719454a7f1674875b52394f8443d5ca4684fefc10b980cc15d0040e4ef71",
+      "bytes": 104703
+    },
+    "de": {
+      "title": "Normen und die Wahl der Sensorstandorte",
+      "drive": "1P7OegwFsq06kO_9SIIBYghzP7lK7M1fs",
+      "sha256": "0b63a3bc57f11d2fd4357ad6f65090227b86a1463f790be743dd7c9ecc2a14f5",
+      "bytes": 105207
+    },
+    "es": {
+      "title": "Normas y ubicación de los sensores",
+      "drive": "1eTIXgskaiYa0IZHvRiGbxJA4bEchV0TL",
+      "sha256": "c2eff8973f6fda21b0c25c2bbc75aa768ecb1b2e84592ff7122733157fc9ecb7",
+      "bytes": 105551
+    },
+    "ja": {
+      "title": "規格とセンサーの設置場所",
+      "drive": "1U93V4nBynU6lepFAlgczgHdyySgArRAV",
+      "sha256": "9cb981988dd69a53d43357d1e12803823dbfc4c04a479432bf66e0b5db79a79f",
+      "bytes": 149955
+    }
+  },
+  "detector-tubes-abroad": {
+    "en": {
+      "title": "Amine detection in other countries",
+      "drive": "1GF-avdh-hPXucYtGaDmKPWBjm7D0tiU7",
+      "sha256": "5af9e63bbca7b0bb01f162f3d9f92544794302e1aa5a6f5d71dbedbbfce586c7",
+      "bytes": 102205
+    },
+    "de": {
+      "title": "Verfahren zum Nachweis von Aminen im Ausland",
+      "drive": "1kug2VHjfVLSJ8fhGY6JWkvKSLp-OkBXd",
+      "sha256": "7eff041d093d80e3dbfbee7f4b4da80cb0e2cebaaa21c00ac1fb43bcdf7497e6",
+      "bytes": 102637
+    },
+    "es": {
+      "title": "Detección de aminas en otros países",
+      "drive": "1sToPMdZjCHg0Rypd97y1PLPjaXQhLUPI",
+      "sha256": "011e4805b5e8639f2b19a5b4fdec901fa73d84316785b0e285699e35bdfad30a",
+      "bytes": 103116
+    },
+    "ja": {
+      "title": "各国のアミン検知法",
+      "drive": "1_eWftcew_pCuZ9c60DADecUqYeG67d9X",
+      "sha256": "e06cc270a4fbc3e72da1f468858d4a1f36cc57de1069427b57998efa202c1d7b",
+      "bytes": 167473
+    }
+  }
+}

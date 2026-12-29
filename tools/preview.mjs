@@ -2,7 +2,7 @@ import {createServer} from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 const port=Number(process.env.PORT||4378)
-const root=fs.realpathSync('dist')
+const root=fs.realpathSync(process.argv.includes('--impact-preview')?'.generated/impact-preview':'dist')
 const types={'.md':'text/plain','.txt':'text/plain','.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.xml':'application/xml','.tif':'image/tiff','.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg'}
 createServer((req,res)=>{
  res.setHeader('Cache-Control','no-store')

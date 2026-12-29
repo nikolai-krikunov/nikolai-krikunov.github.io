@@ -1,6 +1,10 @@
 import {all,accessCopy,unique,hash,summaries,refs,write,read,substitutions,languages,publicMedia,mediaLang} from './model.mjs'
 import assert from 'node:assert/strict'
 import path from 'node:path'
+import {pagesLocation} from '../site/indexing.mjs'
+import {researchTypes,researchDeps,siteSources} from './evidence.mjs'
+import {releaseDeps} from './releases.mjs'
+import {historyDocs} from './history.mjs'
 import {communityDocs,publication} from './community.mjs'
 import {questions} from '../i18n/research.mjs'
 import {portrait} from '../i18n/portrait.mjs'
@@ -13,6 +17,17 @@ export const workBlock=(db,work,lang)=>all(db,'b').find(b=>b.work===work&&b.lang
 export function route(db,b){
  return b.lang+'/'+(b.work?'works/'+db[b.work].slug:'biography')+'/'
 }
+const briefFiles=['site/impact-notes.json','site/impact-briefs.json']
+function impactBriefs(){
+ const {notes}=JSON.parse(read(briefFiles[0])),translations=JSON.parse(read(briefFiles[1]))
+ assert.deepEqual(notes.map(n=>n.slug).sort(),Object.keys(translations).sort(),'Проверьте состав справок и переводов')
+ return notes.map(({slug,title,refs})=>{
+  assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug),slug)
+  const titles=Object.fromEntries(languages.map(l=>[l,l==='ru'?title:translations[slug][l]?.title]))
+  assert(Object.values(titles).every(t=>typeof t==='string'&&t.trim()),'Проверьте названия справки '+slug)
+  return {slug,titles,refs}
+ })
+}
 export function graph(db){
  const nodes={}
  function add(key,name,depends,raw){
@@ -22,10 +37,16 @@ export function graph(db){
  for(const r of Object.values(db)){
   let deps=[]
   switch(r.type){
+   case 'rel':
+    for(const change of r.changes){
+     add(change.id,r.file+' · '+change.id,releaseDeps({changes:[change]}),change)
+    }
+    deps=r.changes.map(c=>c.id)
+    break
    case 's':
     for(const e of r.evidence){
      const k=r.key+'#'+e.id
-     add(k,r.file+'#'+e.id,[r.key],e)
+     add(k,r.file+'#'+e.id,[r.key,...(e.works||[]),...(e.people||[])],e)
     }
     break
    case 'p': deps=r.aliases.map(a=>a.source); break
@@ -35,8 +56,42 @@ export function graph(db){
    case 'a':deps=[r.parent,r.source];break
    case 'b':deps=[...refs(r),...substitutions(r),r.original];break
   }
+  if(researchTypes.includes(r.type))deps=researchDeps(r)
   add(r.key,r.file,deps,r)
  }
+ const releases=all(db,'rel').map(r=>r.id)
+ const research=Object.values(db).filter(r=>researchTypes.includes(r.type)||r.scope==='research')
+ const statsFiles=['tools/statistics.mjs','tools/statistics-policy.json','tools/statistics-view.mjs','i18n/statistics.mjs']
+ const impactFiles=[
+  'site/impact.mjs','site/impact-data.mjs','site/impact-strings.mjs','site/impact.js','site/impact.css',
+  'site/case-list.mjs','site/geography.mjs','site/outcomes.mjs','site/render.mjs','site/indexing.mjs','tools/history.mjs',
+  'i18n/impact-ui.mjs','i18n/impact-cases.mjs','i18n/impact-geo.mjs','i18n/impact-outcomes.mjs',
+  ...languages.filter(l=>l!=='ru').map(l=>'i18n/impact/'+l+'.json'),
+  'site/impact-approval.mjs','tools/evidence.mjs','package.json',
+  ...(fs.existsSync('site/impact-approved.json')?['site/impact-approved.json']:[])
+ ]
+ for(const file of [...statsFiles,...impactFiles,...briefFiles,'site/literature.mjs'])add(file,file,[],read(file))
+ const briefs=impactBriefs().map(n=>{
+  const key='brief:'+n.slug
+  // Clause 2.14 is an external section of the standard, not a catalogue evidence ID.
+  const deps=n.refs.map(ref=>ref==='s-0009#2.14'?'s-0009':ref)
+  add(key,n.titles.ru,[...briefFiles,...deps],n)
+  return key
+ })
+ add('preview:statistics','Статистика применения и происшествий',
+  [...statsFiles,...research.filter(r=>!['lit','note'].includes(r.type)).map(r=>r.key)],statsFiles)
+ add('preview:literature','Хронология работ и упоминаний',
+  ['site/literature.mjs',...languages.flatMap(l=>[l+':b-0008',l+':note-0011']),...all(db,'lit').map(r=>r.key)],languages)
+ add('preview:impact','Применение, происшествия и история на пяти языках',
+  ['preview:statistics','preview:literature',...languages.map(l=>'/'+l+'/biography/'),...impactFiles,...briefs,
+   ...releases,...research.map(r=>r.key),...publicMedia(db,true).map(m=>m.key)],languages)
+ const impactIndex=[...briefs,...research.map(r=>r.key)]
+ add('docs/index/impact.md','docs/index/impact.md',['contact-settings',...impactIndex],impactIndex)
+ for(const lang of languages){
+  const file='docs/history/'+lang+'.md'
+  add(file,file,[...releases,'contact-settings'],lang)
+ }
+ add('CHANGELOG.md','CHANGELOG.md',[...releases,'contact-settings'],releases)
  const {caption,...photo}=portrait
  add('portrait','assets/'+photo.file,[],photo)
  add('software-license','LICENSES/MIT.md',[],read('LICENSES/MIT.md'))
@@ -52,7 +107,7 @@ export function graph(db){
   page('biography',[...text.map(b=>b.key),...all(db,'ev').map(e=>e.key),...index])
   page('works',index)
   for(const w of works)page('works/'+w.slug,[w.key,workBlock(db,w.key,l)?.key,...all(db,'ev').filter(e=>e.work===w.key).map(e=>e.key),...w.related])
-  const sources=all(db,'s')
+  const sources=siteSources(db)
   const related=all(db,'r')
   const media=all(db,'a').filter(a=>!mediaLang(a)||mediaLang(a)===l)
   page('sources',[...sources,...related,...media].map(s=>s.key))
@@ -89,7 +144,7 @@ export function graph(db){
   page('about',['f-0001','f-0039',group,'software-license'])
   page('contact',[group,...open])
   page('contribute',[group])
-  page('corrections',[group,'s-0005#e-04'])
+  page('corrections',[group,'c-0001'])
   page('research',[group,...open])
   page('people',[group,'names:'+l,...directory,...index])
   for(const p of people){
@@ -98,7 +153,7 @@ export function graph(db){
    page('people/'+p.id,[p.id,...p.facts,...deps,group,'names:'+l])
   }
   for(const p of ['biography',...works.map(w=>'works/'+w.slug)])nodes['/'+l+'/'+p+'/'].deps.push(group)
-  add('search:'+l,'Локальный поиск · '+l,[group,'names:'+l,...open,...directory,l+':b-0001',...index,...sources.map(s=>s.key),...related.map(s=>s.key),...media.filter(a=>mediaLang(a)).map(a=>a.key)],l)
+  add('search:'+l,'Локальный поиск · '+l,[group,'c-0001','names:'+l,...open,...directory,l+':b-0001',...index,...sources.map(s=>s.key),...related.map(s=>s.key),...media.filter(a=>mediaLang(a)).map(a=>a.key)],l)
  }
  return nodes
 }
@@ -164,6 +219,7 @@ function mediaNav(active){
 }
 export function indexes(db,save=false){
  communityDocs(db,save)
+ historyDocs(db,save)
  const page=(key,title,rows,nav='[Карта задач](../map.md) · [Начало](../../README.md)')=>{
   const file='docs/index/'+key+'.md'
   const data='# '+title+'\n\n'+nav+'\n\n'+rows.join('\n')+'\n'
@@ -172,11 +228,36 @@ export function indexes(db,save=false){
  }
  function link(r,title){return '['+title.replaceAll('[','(').replaceAll(']',')')+'](../../'+r.file+')'}
  for(const [k,type,title,field] of [['works','w','Работы','title'],['people','p','Люди','name'],['sources','s','Источники','title']]){
-  page(k,title,all(db,type).map(r=>{
+  page(k,title,(type==='s'?siteSources(db):all(db,type)).map(r=>{
    const copy=type==='s'&&accessCopy(r)
    return '- '+link(r,r.id+' · '+r[field])+(r.year?' ('+r.year+')':'')+(copy?' · [Дополнительная копия, с. 5 (PDF 6)]('+copy+')':'')
   }))
  }
+ const sections={org:'Организации',fac:'Объекты',inc:'Происшествия',tech:'Технологии',app:'Применение и аналогии',obs:'Утверждения',lit:'Научные упоминания и аналоги',note:'Редакторские тексты',s:'Источники для проверки'}
+ const {origin,base}=pagesLocation(publication)
+ const briefLanguages={ru:'Русский оригинал',en:'English',de:'Deutsch',es:'Español',ja:'日本語'}
+ page('impact','Практическое значение работ',[
+  'Рабочий указатель. [Правила проверки](../impact.md) · [Сборка и сверка пяти языковых версий](../impact-preview.md)\n',
+  '## Справки и первоисточники\n',
+  'В каждой строке собраны русский оригинал и четыре перевода одной справки. Название ведёт к справке на сайте, где можно открыть PDF и проверить места в источниках. Номера в последнем столбце ведут к карточкам документов.\n',
+  '| '+Object.values(briefLanguages).join(' | ')+' | Источники |',
+  '|---|---|---|---|---|---|',
+  ...impactBriefs().map(({slug,titles,refs})=>{
+   const editions=Object.keys(briefLanguages).map(l=>{
+    const title=titles[l].replace(/[\[\]|]/g,'\\$&')
+    return '['+title+']('+origin+base+l+'/briefs/#'+slug+')'
+   })
+   const sources=unique(refs.map(ref=>ref.split('#')[0])).map(id=>link(db[id],id))
+   return '| '+editions.join(' | ')+' | '+sources.join(' · ')+' |'
+  }),'',
+  ...Object.entries(sections).flatMap(([t,heading])=>['## '+heading+'\n',
+   ...all(db,t).filter(r=>t!=='s'||r.scope==='research').map(r=>{
+    const deps=unique(researchDeps(r).filter(Boolean))
+    const label=[r.key,r.name||r.title||r.value,r.occurred,r.year&&t==='lit'?r.year:'',r.grade,r.status].filter(Boolean).join(' · ')
+    const pointers=deps.map(k=>link(db[k.split('#')[0]],k)).join(' · ')
+    return '- '+link(r,label)+(pointers?' — '+pointers:'')+(r.limit?' · '+r.limit:'')
+   }), '']).slice(0,-1)
+ ])
  page('dates','События',all(db,'ev').sort((a,b)=>db[a.date].value.localeCompare(db[b.date].value)).map(r=>'- '+link(r,db[r.date].value+' · '+r.kind)+' — '+link(db[r.work],db[r.work].number||db[r.work].title)))
  page('languages','Языки и блоки',languages.flatMap(l=>['\n## '+l+'\n',...all(db,'b').filter(b=>b.lang===l).map(b=>'- '+link(b,b.id+' · '+b.title))]))
  const groups=Object.groupBy(all(db,'f'),r=>r.file.split('/')[1])
@@ -220,8 +301,13 @@ export function checkDocs(){
    else if(file.endsWith('.md')){
     for(const [,target] of read(file).matchAll(/\]\(([^()\s]+)\)/g)){
      if(/^https?:/.test(target))continue
-     const dest=path.resolve(dir,target.split('#')[0])
+     const [local,anchor]=target.split('#')
+     const dest=local?path.resolve(dir,local):path.resolve(file)
      assert(dest.startsWith(process.cwd()+'/')&&fs.existsSync(dest),file+' → '+target)
+     if(anchor&&dest.endsWith('.md')){
+      const ids=[...read(dest).matchAll(/^#{1,6} (.+)$/gm)].map(m=>m[1].trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,'').replaceAll(' ','-'))
+      assert(ids.includes(decodeURIComponent(anchor)),file+' → '+target+' · неверный якорь')
+     }
     }
    }
   }

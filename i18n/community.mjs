@@ -26,7 +26,7 @@ export const community={
   wanted:'Ищем материалы',check:'Нужна проверка',reference:'Есть библиографическая запись',evidence:'Основание',respond:'Рассказать об этом',help:'Как помочь',
   standards:'Как мы проверяем сведения',level:['Подтверждено','Свидетельство','Гипотеза','Требует проверки','Опровергнуто'],
   meaning:['Источник прямо подтверждает утверждение.','Человек рассказывает о своём опыте или передаёт слова близких.','Косвенные данные подсказывают версию.','Новое сообщение ещё предстоит сверить.','Источник опровергает прежнюю версию. Причину исправления сохраняем.'],
-  history:'История исправлений',change:'В первом тексте мы указали три опытные партии. В примечании на с. 54 перечислены три вида индикаторных трубок. Сколько было партий, авторы не сообщают.',
+  history:'История исправлений',
   changed:'Статья 1971 года об индикаторных трубках',review:'Сверяем сообщение с документом и отмечаем, что изменилось и почему. Если выполнить проверку пока нельзя, вопрос остаётся открытым.'
  },
  en:{
@@ -54,7 +54,7 @@ export const community={
   wanted:'Seeking material',check:'Needs verification',reference:'Bibliographic record found',evidence:'Evidence',respond:'Share information',help:'How to help',
   standards:'How we assess evidence',level:['Confirmed','Testimony','Hypothesis','Awaiting verification','Refuted'],
   meaning:['A source directly supports the claim.','Someone shares a personal memory or recalls a family account.','Indirect evidence suggests a possibility.','New information still needs checking.','A source contradicts the earlier account. We record the reason for the correction.'],
-  history:'Correction history',change:'Our first draft mentioned three experimental batches. The note on page 54 lists three types of detector tubes. The authors give no batch count.',
+  history:'Correction history',
   changed:'The 1971 article on detector tubes',review:'We compare the suggestion with the document and record what changed and why. If the evidence is insufficient, the question stays open.'
  },
  de:{
@@ -82,7 +82,7 @@ export const community={
   wanted:'Material gesucht',check:'Prüfung ausstehend',reference:'Literaturhinweis vorhanden',evidence:'Beleg',respond:'Hinweis geben',help:'So können Sie helfen',
   standards:'Wie wir Angaben prüfen',level:['Bestätigt','Aussage','Hypothese','Noch zu prüfen','Widerlegt'],
   meaning:['Eine Quelle belegt die Angabe direkt.','Jemand berichtet aus eigener Erfahrung oder erzählt, was Angehörige berichtet haben.','Indizien legen eine Vermutung nahe.','Eine neue Angabe muss geprüft werden.','Eine Quelle widerspricht der bisherigen Darstellung. Wir halten den Grund der Korrektur fest.'],
-  history:'Bisherige Korrekturen',change:'Im ersten Entwurf war von drei Versuchsserien die Rede. Die Anmerkung auf Seite 54 nennt drei Arten von Prüfröhrchen. Wie viele Chargen es gab, steht dort nicht.',
+  history:'Bisherige Korrekturen',
   changed:'Beitrag über Prüfröhrchen von 1971',review:'Wir prüfen die Angaben anhand des Dokuments und halten fest, was sich aus welchem Grund geändert hat. Fehlt ein Beleg, bleibt die Frage offen.'
  },
  es:{
@@ -110,7 +110,7 @@ export const community={
   wanted:'Se busca material',check:'Por verificar',reference:'Referencia bibliográfica localizada',evidence:'Fuente',respond:'Aportar información',help:'Cómo colaborar',
   standards:'Cómo evaluamos los datos',level:['Confirmado','Testimonio','Hipótesis','Pendiente de verificación','Refutado'],
   meaning:['Una fuente confirma el dato directamente.','Alguien comparte un recuerdo personal o un relato familiar.','Los indicios sugieren una posibilidad.','Los datos nuevos requieren comprobación.','Una fuente contradice la versión anterior. Conservamos el motivo de la corrección.'],
-  history:'Historial de correcciones',change:'El primer borrador mencionaba tres lotes experimentales. La nota de la página 54 enumera tres tipos de tubos indicadores. Los autores no indican cuántos lotes hubo.',
+  history:'Historial de correcciones',
   changed:'Artículo de 1971 sobre tubos indicadores',review:'Comparamos la propuesta con el documento y registramos los cambios y sus motivos. Si faltan pruebas, la pregunta queda abierta.'
  },
  ja:{
@@ -138,7 +138,7 @@ export const community={
   wanted:'資料を捜索中',check:'要確認',reference:'文献情報あり',evidence:'根拠資料',respond:'情報を伝える',help:'情報提供の方法',
   standards:'情報の確認方法',level:['確認済み','証言','仮説','要確認','反証あり'],
   meaning:['資料から直接確認できます。','本人の記憶や家族から聞いた話です。','間接的な資料から考えられる説です。','新たな情報を確認中です。','資料により以前の記述に誤りが判明しました。訂正の理由を記録します。'],
-  history:'訂正の記録',change:'初稿では試作ロット数を三つとしていました。54ページの注にあるのは検知管の種類数で、ロット数は記されていません。',
+  history:'訂正の記録',
   changed:'1971年の検知管に関する論文',review:'原資料と照合し、訂正の内容と理由を記録します。確認できない点は、引き続き調査します。'
  }
 }

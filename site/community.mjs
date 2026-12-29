@@ -1,3 +1,4 @@
+import {featuredCorrection} from '../tools/releases.mjs'
 import {community} from '../i18n/community.mjs'
 import {questions} from '../i18n/research.mjs'
 import {locator} from '../tools/model.mjs'
@@ -71,10 +72,11 @@ export function contributions(ctx){
   return {main,title:c.research,heading,desc:c.intro,aside:'<h2>'+esc(c.help)+'</h2>'+para(c.by)+'<p>'+family+'</p>'}
  }
  if(p==='corrections'){
+  const change=featuredCorrection(db,l)
   const levels=c.level.map((level,i)=>'<dt>'+esc(level)+'</dt><dd>'+esc(c.meaning[i])+'</dd>').join('')
   const main='<p class="intro">'+esc(t.correction)+'</p>'+para(c.review)+'<p class="actions">'+requestLink(ctx,'correction',c.suggest)+'</p>'+toIssue+
     section('evidence',c.standards,'<dl class="levels">'+levels+'</dl>')+
-    section('history',c.history,'<p class="detail"><time datetime="2026-12-28">2026-12-28</time> · '+sourceLink('s-0005#e-04',c.changed)+'</p>'+para(c.change)+'<p>'+external(locator(db,'s-0005#e-04').url,'PDF · 54')+'</p>')
+    section('history',c.history,'<p class="detail"><time datetime="'+esc(change.date)+'">'+esc(change.date)+'</time> · '+sourceLink(change.ref,c.changed)+'</p>'+para(change.summary)+'<p>'+external(locator(db,change.ref).url,'PDF · 54')+'</p>')
   return {main,heading,title:t.issue,desc:t.correction,aside:'<h2>'+esc(c.family)+'</h2>'+para(c.private)+'<p>'+family+'</p>'}
  }
  const reveal=ch.email?`<span data-nosnippet><a id="reveal-email" href="${ctx.rel('email.html')}#${l}" data-mailbox="${ch.email}">${esc(c.reveal)}</a></span>`:''

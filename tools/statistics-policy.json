@@ -1,0 +1,404 @@
+{
+  "asOf": "2026-12-29",
+  "version": 1,
+  "people": {
+    "obs-0027": {
+      "decision": "observed",
+      "event": "inc-0002",
+      "measure": "self_exit",
+      "related": []
+    },
+    "obs-0032": {
+      "decision": "uncertain",
+      "event": "inc-0003",
+      "measure": "self_exit",
+      "related": [
+        "obs-0162",
+        "obs-0163"
+      ]
+    },
+    "obs-0039": {
+      "decision": "observed",
+      "event": "inc-0004",
+      "measure": "transfer",
+      "related": [
+        "obs-0152"
+      ]
+    },
+    "obs-0044": {
+      "decision": "unquantified",
+      "event": "inc-0005",
+      "measure": "evacuation",
+      "related": []
+    },
+    "obs-0051": {
+      "decision": "uncertain",
+      "event": "inc-0006",
+      "measure": "evacuation",
+      "related": [
+        "obs-0160",
+        "obs-0052",
+        "obs-0161"
+      ]
+    },
+    "obs-0052": {
+      "decision": "repeat",
+      "event": "inc-0006",
+      "measure": "evacuation",
+      "related": [
+        "obs-0051"
+      ]
+    },
+    "obs-0067": {
+      "decision": "observed",
+      "event": "inc-0009",
+      "measure": "evacuation",
+      "related": [
+        "obs-0069",
+        "obs-0153"
+      ]
+    },
+    "obs-0069": {
+      "decision": "observed",
+      "event": "inc-0009",
+      "measure": "care",
+      "related": [
+        "obs-0067"
+      ]
+    },
+    "obs-0073": {
+      "decision": "unquantified",
+      "event": "inc-0010",
+      "measure": "evacuation",
+      "related": []
+    },
+    "obs-0078": {
+      "decision": "unquantified",
+      "event": "inc-0011",
+      "measure": "evacuation",
+      "related": []
+    },
+    "obs-0081": {
+      "decision": "observed",
+      "event": "inc-0011",
+      "measure": "care",
+      "related": [
+        "obs-0154",
+        "obs-0082"
+      ]
+    },
+    "obs-0092": {
+      "decision": "unquantified",
+      "event": "inc-0014",
+      "measure": "evacuation",
+      "related": []
+    },
+    "obs-0103": {
+      "decision": "loss",
+      "event": "inc-0016",
+      "measure": "death",
+      "related": [
+        "obs-0106",
+        "obs-0149",
+        "obs-0148"
+      ]
+    },
+    "obs-0106": {
+      "decision": "conditional",
+      "event": "inc-0016",
+      "measure": "preventable",
+      "related": [
+        "obs-0103"
+      ]
+    },
+    "obs-0115": {
+      "decision": "loss",
+      "event": "inc-0017",
+      "measure": "death",
+      "related": []
+    },
+    "obs-0119": {
+      "decision": "loss",
+      "event": "inc-0018",
+      "measure": "death",
+      "related": []
+    },
+    "obs-0123": {
+      "decision": "loss",
+      "event": "inc-0019",
+      "measure": "death",
+      "related": [
+        "obs-0167"
+      ]
+    },
+    "obs-0126": {
+      "decision": "loss",
+      "event": "inc-0020",
+      "measure": "death",
+      "related": []
+    },
+    "obs-0129": {
+      "decision": "loss",
+      "event": "inc-0021",
+      "measure": "death",
+      "related": [
+        "obs-0168"
+      ]
+    },
+    "obs-0131": {
+      "decision": "loss",
+      "event": "inc-0022",
+      "measure": "death",
+      "related": [
+        "obs-0169"
+      ]
+    },
+    "obs-0133": {
+      "decision": "loss",
+      "event": "inc-0023",
+      "measure": "death",
+      "related": [
+        "obs-0170"
+      ]
+    },
+    "obs-0135": {
+      "decision": "loss",
+      "event": "inc-0024",
+      "measure": "death",
+      "related": [
+        "obs-0171",
+        "obs-0172"
+      ]
+    },
+    "obs-0138": {
+      "decision": "loss",
+      "event": "inc-0025",
+      "measure": "death",
+      "related": []
+    },
+    "obs-0140": {
+      "decision": "loss",
+      "event": "inc-0026",
+      "measure": "death",
+      "related": []
+    },
+    "obs-0146": {
+      "decision": "loss",
+      "event": "inc-0006",
+      "measure": "death",
+      "related": [
+        "obs-0102",
+        "obs-0156",
+        "obs-0158",
+        "obs-0159"
+      ]
+    },
+    "obs-0148": {
+      "decision": "observed",
+      "event": "inc-0016",
+      "measure": "rescue",
+      "related": [
+        "obs-0149"
+      ]
+    },
+    "obs-0149": {
+      "decision": "observed",
+      "event": "inc-0016",
+      "measure": "injury",
+      "related": [
+        "obs-0148"
+      ]
+    },
+    "obs-0150": {
+      "decision": "context",
+      "event": "inc-0016",
+      "measure": "shift",
+      "related": [
+        "obs-0151"
+      ]
+    },
+    "obs-0151": {
+      "decision": "unquantified",
+      "event": "inc-0016",
+      "measure": "evacuation",
+      "related": [
+        "obs-0150"
+      ]
+    },
+    "obs-0152": {
+      "decision": "observed",
+      "event": "inc-0004",
+      "measure": "present",
+      "related": [
+        "obs-0039"
+      ]
+    },
+    "obs-0153": {
+      "decision": "observed",
+      "event": "inc-0009",
+      "measure": "present",
+      "related": [
+        "obs-0067"
+      ]
+    },
+    "obs-0154": {
+      "decision": "observed",
+      "event": "inc-0011",
+      "measure": "injury",
+      "related": [
+        "obs-0081"
+      ]
+    },
+    "obs-0155": {
+      "decision": "observed",
+      "event": "inc-0015",
+      "measure": "injury",
+      "related": []
+    },
+    "obs-0156": {
+      "decision": "alternate",
+      "event": "inc-0006",
+      "measure": "injury",
+      "related": [
+        "obs-0157",
+        "obs-0158",
+        "obs-0159"
+      ]
+    },
+    "obs-0157": {
+      "decision": "alternate",
+      "event": "inc-0006",
+      "measure": "hospital",
+      "related": [
+        "obs-0156",
+        "obs-0158"
+      ]
+    },
+    "obs-0158": {
+      "decision": "alternate",
+      "event": "inc-0006",
+      "measure": "affected",
+      "related": [
+        "obs-0146",
+        "obs-0156"
+      ]
+    },
+    "obs-0159": {
+      "decision": "repeat",
+      "event": "inc-0006",
+      "measure": "injury",
+      "related": [
+        "obs-0156"
+      ]
+    },
+    "obs-0160": {
+      "decision": "repeat",
+      "event": "inc-0006",
+      "measure": "evacuation",
+      "related": [
+        "obs-0051"
+      ]
+    },
+    "obs-0161": {
+      "decision": "unquantified",
+      "event": "inc-0006",
+      "measure": "evacuation",
+      "related": [
+        "obs-0051"
+      ]
+    },
+    "obs-0162": {
+      "decision": "alternate",
+      "event": "inc-0003",
+      "measure": "self_exit",
+      "related": [
+        "obs-0032"
+      ]
+    },
+    "obs-0163": {
+      "decision": "alternate",
+      "event": "inc-0003",
+      "measure": "evacuation",
+      "related": [
+        "obs-0032"
+      ]
+    },
+    "obs-0164": {
+      "decision": "context",
+      "event": "inc-0005",
+      "measure": "task",
+      "related": [
+        "obs-0044"
+      ]
+    },
+    "obs-0165": {
+      "decision": "context",
+      "event": "inc-0014",
+      "measure": "responders",
+      "related": [
+        "obs-0092"
+      ]
+    },
+    "obs-0166": {
+      "decision": "observed",
+      "event": "inc-0018",
+      "measure": "assisted_exit",
+      "related": [
+        "obs-0119"
+      ]
+    },
+    "obs-0167": {
+      "decision": "observed",
+      "event": "inc-0019",
+      "measure": "hospital",
+      "related": [
+        "obs-0123"
+      ]
+    },
+    "obs-0168": {
+      "decision": "observed",
+      "event": "inc-0021",
+      "measure": "hospital",
+      "related": [
+        "obs-0129"
+      ]
+    },
+    "obs-0169": {
+      "decision": "observed",
+      "event": "inc-0022",
+      "measure": "hospital",
+      "related": [
+        "obs-0131"
+      ]
+    },
+    "obs-0170": {
+      "decision": "observed",
+      "event": "inc-0023",
+      "measure": "affected",
+      "related": [
+        "obs-0133"
+      ]
+    },
+    "obs-0171": {
+      "decision": "observed",
+      "event": "inc-0024",
+      "measure": "injury",
+      "related": [
+        "obs-0135",
+        "obs-0172"
+      ]
+    },
+    "obs-0172": {
+      "decision": "observed",
+      "event": "inc-0024",
+      "measure": "hospital",
+      "related": [
+        "obs-0171"
+      ]
+    }
+  },
+  "proceduralDesign": [
+    "obs-0017"
+  ],
+  "credit": []
+}

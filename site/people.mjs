@@ -4,6 +4,9 @@ export {personForms}
 
 const labels={
  ru:{
+  byName:'Указатель имён',document:'Документ',participants:'Участники и роли',
+  totals:(works,names,mentions)=>`Работ — ${works} · Коллег — ${names} · Упоминаний — ${mentions}`,
+  count:'Каждого коллегу учитываем один раз на работу. Название роли ведёт к источнику, имя — к карточке человека.',
   guide:'Латиница рядом с русским именем помогает искать публикации. Точные написания из источников приведены в карточках.',
   searchNames:'Варианты для поиска, предложенные редакцией',
   title:'Соавторы и разработчики',
@@ -17,6 +20,9 @@ const labels={
   boundary:'В отдельных документах совпадают только фамилия и инициалы. Для проверки личности важны также соавторы, тема и учреждение.'
  },
  en:{
+  byName:'Index of names',document:'Document',participants:'Contributors and roles',
+  totals:(works,names,mentions)=>`${works} works · ${names} colleagues · ${mentions} credits`,
+  count:'Each colleague is counted once per work. Roles link to the sources and names to individual profiles.',
   guide:'The transliterations next to the Russian names are search aids. Each person’s page lists the spellings in the sources.',
   searchNames:'Search spellings suggested by the editors',
   title:'Co-authors and contributors',
@@ -30,6 +36,9 @@ const labels={
   boundary:'Some sources give only a surname and initials. Co-authors, subject matter and institutional affiliations help distinguish people with similar names.'
  },
  ja:{
+  byName:'人名索引',document:'資料',participants:'参加者と役割',
+  totals:(works,names,mentions)=>`共同業績 ${works}件 · 共同執筆・開発者 ${names}人 · 延べ ${mentions}人`,
+  count:'各資料につき同じ人は1回だけ数えています。役割からは出典を、氏名からは人物のページを開けます。',
   guide:'ロシア語の氏名に添えた表記は検索用です。資料に記載された表記は各人物のページをご覧ください。',
   searchNames:'検索の参考に編集部が作成した表記',
   title:'共著者・共同開発者',
@@ -43,6 +52,9 @@ const labels={
   boundary:'姓とイニシャルしか記載されていない資料もあります。同一人物かどうかを判断するには、共著者、研究テーマ、所属機関も手掛かりになります。'
  },
  de:{
+  byName:'Namensverzeichnis',document:'Dokument',participants:'Mitwirkende und Aufgaben',
+  totals:(works,names,mentions)=>`${works} Werke · ${names} Mitwirkende · ${mentions} Nennungen`,
+  count:'Jede Person zählt einmal je Werk. Die Aufgaben führen zur Quelle, die Namen zur jeweiligen Personenseite.',
   guide:'Die Umschriften neben den kyrillischen Namen helfen bei der Suche. Die Schreibweisen aus den Quellen finden Sie auf den Personenseiten.',
   searchNames:'Von der Redaktion vorgeschlagene Schreibweisen für die Suche',
   title:'Mitautoren und Mitwirkende',
@@ -56,6 +68,9 @@ const labels={
   boundary:'Manche Quellen nennen nur den Familiennamen und die Initialen. Mitautoren, Themen und Institutionen helfen bei der Zuordnung.'
  },
  es:{
+  byName:'Índice de nombres',document:'Documento',participants:'Participantes y funciones',
+  totals:(works,names,mentions)=>`${works} trabajos · ${names} colaboradores · ${mentions} menciones`,
+  count:'Cada colaborador se cuenta una sola vez por trabajo. Las funciones enlazan a las fuentes y los nombres a las fichas personales.',
   guide:'Las transcripciones junto a los nombres en ruso sirven de ayuda para la búsqueda. Las fichas personales recogen las grafías de las fuentes.',
   searchNames:'Grafías sugeridas por la redacción para la búsqueda',
   title:'Coautores y colaboradores',
@@ -84,29 +99,60 @@ function affiliation(db,{w,f}){
  return []
 }
 
-// A work date is a publication or approval date, not an employment period.
-// In the VSN the project lead is credited separately from the two contributors.
-function credits(db,person){
- return person.facts.map(id=>db[id])
-  .filter(f=>f.work&&f.people.includes(person.id))
-  .map(f=>{
-   const w=db[f.work],date=db[w.date]
-   return {w,f,date,year:date.value.slice(0,4)}
-  }).sort((a,b)=>a.date.value.localeCompare(b.date.value))
+// Start with the joint works. A bibliography or a variant spelling on a person
+// card is not another work. Keep the VSN project lead in a separate source row.
+export function jointWorks(db){
+ const works=[]
+ for(const w of all(db,'w')){
+  const date=db[w.date]
+  const rows=unique(w.facts).map(id=>db[id]).filter(f=>f.status==='confirmed'&&f.work===w.id&&
+   (w.authors.includes(f.id)||(w.slug==='vsn'&&f.predicate==='role')))
+  if(!rows.some(f=>f.people.includes('p-0001')))continue
+  const groups=rows.map(f=>{
+   const role=w.slug==='gost'?'developers':w.slug==='vsn'?(w.authors.includes(f.id)?'contributors':'lead'):'author'
+   return {f,role,ids:f.people.filter(id=>id!=='p-0001')}
+  }).filter(g=>g.ids.length)
+  if(groups.length)works.push({w,date,year:date.value.slice(0,4),groups,ids:unique(groups.flatMap(g=>g.ids))})
+ }
+ return works.sort((a,b)=>a.date.value.localeCompare(b.date.value))
+}
+const credits=(works,id)=>works.flatMap(({groups,...work})=>
+ groups.filter(g=>g.ids.includes(id)).map(({f,role})=>({...work,f,role})))
+
+function contributionTable(works,{db,l,sourceLink,workLink,link,esc,t}){
+ const u=labels[l],people=works.flatMap(row=>row.ids)
+ const totals=u.totals(works.length,unique(people).length,people.length)
+ const body=works.map(({w,year,groups})=>{
+  const lines=groups.map(({f,role,ids})=>{
+   const byline=f.value.split(', ')
+   const names=ids.map(id=>{
+    const label=l==='ru'?byline[f.people.indexOf(id)]:personForms(db[id],l)[0]
+    return link('people/'+id,label)
+   })
+   return '<div><small>'+sourceLink(f.support[0],t[role])+'</small>'+names.join(l==='ja'?'、':', ')+'</div>'
+  })
+  const date=w.slug.startsWith('btp')?'':'<time datetime="'+esc(year)+'">'+esc(year)+'</time>'
+  return '<tr><th scope="row">'+workLink(w,w.number)+date+'</th><td>'+lines.join('')+'</td></tr>'
+ })
+ return '<table id="by-work" class="joint-works"><caption>'+esc(totals)+'</caption><thead><tr>'+
+  '<th scope="col">'+esc(u.document)+'</th><th scope="col">'+esc(u.participants)+'</th></tr></thead>'+
+  '<tbody>'+body.join('')+'</tbody></table><p class="detail">'+esc(u.count)+'</p>'
 }
 
 export function roster(db,l){
+ const works=jointWorks(db)
  return peopleIds(db).map(id=>{
   const person=db[id],names=unique(person.aliases.map(a=>a.text))
   const forms=unique(['en','de','ja','es'].flatMap(k=>personForms(person,k)))
   const reversed=forms.map(name=>name.split(/[ ・]/)).map(parts=>[parts.at(-1),...parts.slice(0,-1)].join(' '))
-  const words=unique([...names,...forms,...reversed,...credits(db,person).flatMap(row=>[row.w.number,affiliation(db,row)[1]]),peopleLabel(l)].filter(Boolean))
+  const words=unique([...names,...forms,...reversed,...credits(works,id).flatMap(row=>[row.w.number,affiliation(db,row)[1]]),peopleLabel(l)].filter(Boolean))
   return {id,label:person.name,words:words.join(' ')}
  }).sort((a,b)=>surname(a.label).localeCompare(surname(b.label),'ru'))
 }
 
-export function peoplePage({db,l,p,link,sourceLink,workLink,section,esc,t}){
- const u=labels[l]
+export function peoplePage(ctx){
+ const {db,l,p,link,sourceLink,workLink,section,esc,t}=ctx
+ const u=labels[l],works=jointWorks(db)
  const personLink=id=>link('people/'+id,db[id].name,'lang="ru"')
  const editorial=(person,compact=false)=>{
   const forms=personForms(person,l)
@@ -122,30 +168,28 @@ export function peoplePage({db,l,p,link,sourceLink,workLink,section,esc,t}){
  }
  const number=({w,year})=>w.slug.startsWith('btp')?w.number:year+' · '+w.number
  if(p==='people'){
-  const rows=roster(db,l).map(({id})=>{
-   const works=credits(db,db[id]).map(number).join(' / ')
-   const form=editorial(db[id],true)
-   return '<li>'+personLink(id)+form+'<span lang="ru">'+esc(works)+'</span></li>'
-  })
+  const rows=roster(db,l).map(({id})=>'<li>'+personLink(id)+editorial(db[id],true)+'</li>')
   return {title:u.title,heading:t.archive,desc:u.index,
-   main:'<p class="intro">'+esc(u.index)+'</p><p class="detail">'+esc(u.guide)+'</p><ol class="sources">'+rows.join('')+'</ol><p>'+esc(u.boundary)+'</p>'}
+   main:'<p class="intro">'+esc(u.index)+'</p>'+contributionTable(works,ctx)+
+    '<section id="by-name"><h2>'+esc(u.byName)+'</h2><p class="detail">'+esc(u.guide)+'</p>'+
+    '<ol class="sources">'+rows.join('')+'</ol><p>'+esc(u.boundary)+'</p></section>'}
  }
 
  const person=db[p.split('/')[1]]
- const entries=credits(db,person)
+ const entries=credits(works,person.id)
  const description=[l==='ru'?'':personForms(person,l)[0],person.name,u.records,entries.map(number).join(' / ')].filter(Boolean).join(' · ')
  const place=ref=>'<span lang="ru">'+sourceLink(ref,db[ref.split('#')[0]].year+' · '+locator(db,ref).locator)+'</span>'
- const byline=entries.map(({w,f,date,year})=>{
-  const role=w.slug==='gost'?t.developers:w.slug==='vsn'?(w.authors.includes(f.id)?t.contributors:t.lead):t.author
+ const byline=entries.map(({w,f,date,year,role})=>{
   const [label,institute,ref]=affiliation(db,{w,f})
   const institution=label?'<span>'+esc(u[label])+' · <bdi lang="ru">'+esc(institute)+'</bdi></span>':''
   const support=unique([f.support[0],ref].filter(Boolean)).map(place).join('')
   return '<li><time datetime="'+esc(year)+'">'+esc(year)+'</time><div>'+workLink(w)
    +'<small>'+sourceLink(date.support[0],t[date.predicate])+' · '+esc(w.number)+'</small>'
-   +'<span>'+esc(role)+' · <bdi lang="ru">'+esc(f.value)+'</bdi></span>'
+   +'<span>'+esc(t[role])+' · <bdi lang="ru">'+esc(f.value)+'</bdi></span>'
    +institution+support+'</div></li>'
  }).join('')
- let main=section('works',u.records,'<ol class="works">'+byline+'</ol>')
+ const shared=works.filter(row=>row.ids.includes(person.id))
+ let main=section('works',u.records+' ('+shared.length+')','<ol class="works">'+byline+'</ol>')
  const spellings=unique(person.aliases.map(a=>a.text)).map(text=>{
   const matches=person.aliases.filter(a=>a.text===text)
   return '<li><bdi lang="'+esc(matches[0].lang)+'">'+esc(text)+'</bdi>'+matches.map(a=>place(a.source)).join('')+'</li>'
@@ -162,9 +206,11 @@ export function peoplePage({db,l,p,link,sourceLink,workLink,section,esc,t}){
   }).join('')
   main+=section('context',u.context,text)
  }
- const others=unique(entries.flatMap(({w})=>w.facts.flatMap(id=>db[id].people)))
-  .filter(id=>id!==person.id&&id!=='p-0001')
+ const others=unique(shared.flatMap(row=>row.ids)).filter(id=>id!==person.id)
  const aside='<h2>'+esc(u.related)+'</h2><ul class="rail"><li>'+link('biography',t.name)+'</li>'
-  +others.map(id=>'<li>'+personLink(id)+'</li>').join('')+'</ul><p>'+link('people',u.title)+' →</p>'
+  +others.map(id=>{
+   const common=shared.filter(row=>row.ids.includes(id)).map(({w})=>workLink(w,w.number))
+   return '<li><div>'+personLink(id)+'<small class="joint-links">'+common.join(' · ')+'</small></div></li>'
+  }).join('')+'</ul><p>'+link('people',u.title)+' →</p>'
  return {title:person.name,heading:u.title,main,desc:description,aside}
 }

@@ -6,6 +6,7 @@ import {pagesLocation} from '../site/indexing.mjs'
 import {ui} from '../i18n/ui.mjs'
 import {translator} from '../i18n/impact-ui.mjs'
 import {guide} from '../i18n/contribution-guide.mjs'
+import {community} from '../i18n/community.mjs'
 
 export const labels={
  ru:{facts:'Связанные факты',tool:'Инструмент сверки',title:'История изменений',intro:'У выпуска указана дата публикации на сайте. У каждой правки стоит дата её внесения.',section:'На сайте',data:'Записи',sources:'Основания',original:'Источник',commit:'Коммит',deployment:'Публикация',editorial:'Правка редакции',contribution:'По предложению читателя',pull:'Предложение',proposer:'Предложение',editor:'Редактура',reviewer:'Проверка',anonymous:'анонимно',unrecorded:'нет сведений'},
@@ -17,7 +18,7 @@ export const labels={
 
 // Only expose fields used by readers. A draft, a byline awaiting consent and a
 // restricted attachment cannot be propagated into the Markdown or release notes.
-function entries(db,lang){
+function entries(db,lang,preview=false){
  assert(languages.includes(lang),'Неизвестный язык')
  const {origin,base}=pagesLocation(publication), {repo}=channels()
  assert(repo,'Для истории нужна ссылка на опубликованный проект')
@@ -29,7 +30,7 @@ function entries(db,lang){
   const targets=c.targets.map(id=>{
    const record=db[id.startsWith('b-')?lang+':'+id:id]
    if(record.type==='a')assert(allowed.has(record.key),id+' · права на приложение')
-   if(record.type==='b')assert.equal(record.status,'approved',id+' · блок не утверждён')
+   if(record.type==='b')assert(record.status==='approved'||(preview&&record.status==='review'),id+' · блок не утверждён')
    return {id,file:record.file}
   })
   const facts=unique(c.targets.filter(id=>id.startsWith('b-')).flatMap(id=>refs(db[lang+':'+id])))
@@ -44,9 +45,13 @@ function entries(db,lang){
   const page={
    'c-0004':['practice','fac-0006','Применение'],
    'c-0005':['literature','lit-0014','Литература'],
-   'c-0006':['statistics','totals','Статистика']
+   'c-0006':['statistics','totals','Статистика'],
+   'c-0009':['literature','lit-0004','Литература'],
+   'c-0011':['briefs','patent-searches','Справки'],
+   'c-0013':['literature','lit-0028','Литература']
   }[c.id]
-  const study=page?{page:page[0],anchor:page[1],title:translator(lang)(page[2]),url:site+page[0]+'/#'+page[1]}:null
+  const study=c.id==='c-0012'?{page:'people',anchor:'by-work',title:community[lang].people,url:site+'people/#by-work'}:
+    page?{page:page[0],anchor:page[1],title:translator(lang)(page[2]),url:site+page[0]+'/#'+page[1]}:null
   return {id:c.id,date:c.date,summary:c.summary[lang],study,sectionURL,targets,facts,sources,proposal:c.proposal,
    prURL:c.pr?repo+'/pull/'+c.pr:null,credits}
  }
@@ -59,9 +64,9 @@ function entries(db,lang){
    changes:r.changes.map(change).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id))}))
 }
 
-export function history(db,lang){
- validateReleases(db)
- return entries(db,lang)
+export function history(db,lang,{preview=false}={}){
+ validateReleases(db,{preview})
+ return entries(db,lang,preview)
 }
 export function recentChanges(db,lang,limit=3){
  assert(Number.isSafeInteger(limit)&&limit>=0,'Неверное число правок')
@@ -103,11 +108,11 @@ export function releaseNotes(db,lang,id){
 function nav(path){
  return links(languages.map(l=>link(ui(l).lang,path+l+'.md')))
 }
-export function historyFiles(db){
- validateReleases(db)
+export function historyFiles(db,{preview=false}={}){
+ validateReleases(db,{preview})
  const files={}
  for(const lang of languages){
-  const t=labels[lang],editions=entries(db,lang)
+  const t=labels[lang],editions=entries(db,lang,preview)
   files['docs/history/'+lang+'.md']=['# '+t.title,nav(''),
    link('CHANGELOG','../../CHANGELOG.md')+' · '+link(guide[lang].title,'../readers/'+lang+'.md'),
    t.intro,...editions.map(r=>detail(r,t,'../../',db[r.id].file))].join('\n\n')+'\n'
@@ -123,12 +128,15 @@ export function historyFiles(db){
  }
  return files
 }
-export function historyDocs(db,save=false){
+export function historyDocs(db,save=false,{preview=false}={}){
+ // When an earlier release links to a passage under review, verify its history
+ // byte for byte. A working draft must never rewrite a published changelog.
+ const frozen=preview&&all(db,'b').some(b=>b.status!=='approved')
  const rules=read('docs/corrections.md')
- for(const [file,text] of Object.entries(historyFiles(db))){
+ for(const [file,text] of Object.entries(historyFiles(db,{preview:frozen}))){
   const target=file.startsWith('docs/')?file.slice(5):'../'+file
   assert(rules.includes(']('+target+')'),'В docs/corrections.md отсутствует ссылка на '+target)
-  if(save)write(file,text)
+  if(save&&!frozen)write(file,text)
   else assert.equal(read(file),text,'Обновите '+file+' командой npm run index')
  }
 }

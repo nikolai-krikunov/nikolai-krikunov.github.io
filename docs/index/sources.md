@@ -14,3 +14,4 @@
 - [s-0010 · Руководство по контролю вредных веществ в воздухе рабочей зоны](../../catalog/sources/s-0010.md) (1991)
 - [s-0011 · The Formaldehyde Problem in Wood-Based Products — An Annotated Bibliography](../../catalog/sources/s-0011.md) (1977)
 - [s-0012 · Задачи нового института](../../catalog/sources/s-0012.md) (1966)
+- [s-0127 · Изменение № 2 к ГОСТ 12.1.007-76](../../catalog/sources/s-0127.md) (1990)

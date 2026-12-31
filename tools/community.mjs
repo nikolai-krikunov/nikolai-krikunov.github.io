@@ -8,6 +8,20 @@ import {ui} from '../i18n/ui.mjs'
 import {pagesLocation} from '../site/indexing.mjs'
 export const publication=JSON.parse(read('site/publication.json'))
 
+// Research-only catalogue entries have no public source page. Link to the holding library.
+export function questionLinks(db,q){
+ return (q.links||[]).map(({ref,url,label})=>{
+  assert(typeof label==='string'&&label.trim()===label&&label&&!/[\[\]<>\r\n]/.test(label),q.id+' · заголовок ссылки')
+  assert(Boolean(ref)!==Boolean(url),q.id+' · источник ссылки')
+  if(ref){
+   const point=locator(db,ref)
+   assert(point&&db[ref.split('#')[0]]?.scope==='research',q.id+' · локатор ссылки')
+   url=point.url
+  }
+  return {url:safeURL(url),label}
+ })
+}
+
 // A project name occupies exactly one path segment. A dot must not start it.
 export const projectSegment=name=>typeof name==='string'&&/^[\w-][\w.-]{0,99}$/.test(name)
 
@@ -87,6 +101,7 @@ export function communityDocs(db,save){
    assert(r&&(e?locator(db,key):['r','s'].includes(r.type)),key)
    return markdown(key,r.file)
   })
+  for(const {url,label} of questionLinks(db,q))references.push(markdown(label,url))
   if(q.catalogue)references.push(markdown(q.catalogue.label,safeURL(q.catalogue.url)),markdown(ui('ru').filmIndex,safeURL(q.catalogue.index)))
   return ['## '+q.ru[0], [q.years,c[q.status],q.id].filter(Boolean).join(' · '),q.ru[1],references.join(' · ')].filter(Boolean).join('\n\n')
  })

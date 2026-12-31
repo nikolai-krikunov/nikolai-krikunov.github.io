@@ -1,6 +1,8 @@
 {
-  "version": "0.5.0",
-  "date": "2026-12-30",
+  "version": "0.6.0",
+  "date": "2026-12-31",
   "status": "approved",
-  "fingerprint": "f40668f053010d4deb126e4a3957abb020ca78b4055501a305425519c96d3db2"
+  "stage": "candidate",
+  "release": "rel-0003",
+  "fingerprint": "688152a997d5fbb0539eb1abc2841ab557bf21a5bd71a0898f61b2fad7337c51"
 }

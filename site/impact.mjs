@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {all,unique,locator} from '../tools/model.mjs'
 import {ui} from '../i18n/ui.mjs'
 import {history,labels as archive} from '../tools/history.mjs'
+import {referenceText} from '../i18n/impact-ui.mjs'
 import {roles} from './literature.mjs'
 import {context} from './impact-data.mjs'
 import {caseList} from './case-list.mjs'
@@ -76,8 +77,26 @@ function historyPage(ctx,edition){
     }).join('')+'</ul></section>'
   }).join('')+'<p>'+link('history','',t('← Все версии'))+'</p>'
 }
+// Only cite a related work when its role is explicit in the literature record.
+export function workReferences(ctx,work,section){
+ const {db,lang,link,esc,proof}=ctx
+ const t=referenceText[lang]
+ const isRule=['w-0005','w-0006'].includes(work)
+ const roles=isRule?['citation','method']:['search']
+ const rows=timeline(db).filter(r=>r.works.includes(work)&&roles.includes(r.role))
+ if(!rows.length)return ''
+ const entries=rows.map(r=>'<li>'+link('literature',r.id,r.year+' · '+r.title)+'</li>').join('')
+ const slide=work==='w-0006'?'<p>'+esc(t.slide)+'</p>'+proof(['s-0122#e-01','s-0122#e-02'],false)+
+  '<p><a rel="noreferrer" href="'+esc(db['s-0009'].url)+'#i45641">'+ctx.t('ВСН 64-86 · п. 2.14')+' ↗</a></p>':''
+ return section(isRule?'norm-references':'patent-searches',isRule?t.norm:t.patent,
+  (isRule?'<p>'+esc(t.scope)+'</p>':'')+'<ul>'+entries+'</ul>'+slide)
+}
+
 function literature(ctx){
  const {link,proof,db,esc,t,labels}=ctx
+ const terms=referenceText[ctx.lang]
+ const rules=['w-0005','w-0006'].map(id=>link('works/'+db[id].slug,'norm-references',
+    id==='w-0005'?labels.relation.standard:labels.relation.rule)).join(' · ')
  const items=timeline(db).map(r=>{
   const works=r.works.map(id=>link('works/'+db[id].slug,'',({'w-0005':labels.relation.standard,'w-0006':labels.relation.rule})[id]||(ctx.lang==='ru'?db[id].number:db[id].number.replace('БТП','BTP')))).join(' · ')
   return '<section class="case-entry" id="'+r.id+'"><p class="case-meta">'+r.year+' · '+t(roles[r.role])+(r.grade==='limited'?' · '+t('неполный текст'):'')+'</p>'+
@@ -85,7 +104,29 @@ function literature(ctx){
     (works?'<p class="impact-guide">'+works+'</p>':'')+proof(r.support)+'</section>'
  }).join('')
  return '<p class="case-intro">'+t('Год относится к публикации или утверждению документа. Ссылка в патентной экспертизе и сходство методов сами по себе не доказывают внедрения изобретения.')+'</p>'+
-  '<p class="impact-guide">'+link('literature','lit-0014',t('Отраслевая инструкция'))+' · '+link('literature','lit-0016',t('Патентный поиск'))+' · '+link('literature','lit-0026',t('Япония и Gastec'))+'</p>'+items
+  '<p class="impact-guide">'+link('literature','lit-0014',t('Отраслевая инструкция'))+' · '+link('literature','lit-0016',t('Патентный поиск'))+' · '+link('literature','lit-0026',t('Япония и Gastec'))+'</p>'+
+  '<p class="impact-guide"><strong>'+esc(terms.norm)+'</strong> · '+rules+'</p>'+items
+}
+function patentSupplement(ctx,entries){
+ const ids=['lit-0016','lit-0018']
+ const note=ctx.db[ctx.lang+':note-0011']
+ const parts=note.body.split(/\n\s*\n/).filter(p=>ids.some(id=>p.includes('[@'+id+']')))
+ assert(ids.every(id=>parts.join(' ').includes('[@'+id+']')),'Отсутствует ссылка на патентную экспертизу')
+ const refs=ids.flatMap(id=>ctx.db[id].support).filter(ref=>!entries.has(ref))
+ return '<details class="patent-supplement"><summary>'+ctx.esc(referenceText[ctx.lang].field56)+'</summary>'+
+  narrative(ctx,{body:parts.join('\n\n')})+ctx.proof(refs,false)+'</details>'
+}
+// Web annotations are separate from the dated PDF and its own list of references.
+function readingGuide(ctx,slug,entries){
+ const {link,lang,esc}=ctx,labels=referenceText[lang]
+ if(slug==='patent-searches')return patentSupplement(ctx,entries)
+ if(slug==='articles-and-attribution')return '<p class="case-limit">'+esc(labels.indexNote)+' '+
+  link('literature','lit-0015',labels.compare)+'</p>'+
+  '<p class="impact-guide"><a rel="noreferrer" href="'+esc(locator(ctx.db,'s-0099#e-02').url)+'">'+esc(labels.indexBackup)+' ↗</a></p>'
+ if(slug==='standards-and-sensor-placement')return '<p class="case-limit">'+esc(labels.standardNote)+' '+
+  link('literature','lit-0019','[708]')+'</p><p class="impact-guide">'+
+  link('works/gost','norm-references',labels.otherGOST)+' · '+link('works/gost','b-0105',labels.amendmentShort)+'</p>'
+ return ''
 }
 function briefs(ctx){
  const {notes,link,esc,brief,proof,db,t}=ctx
@@ -96,12 +137,13 @@ function briefs(ctx){
    const readings=timeline(db).filter(x=>x.support.some(ref=>entries.has(ref)))
    const nav=[...cases.map(x=>link(x.event?'incidents':'practice',x.id,x.title)),...readings.map(x=>link('literature',x.id,x.title))]
    return '<section id="'+n.slug+'" class="brief-entry"><h2>'+brief(n)+'</h2><p class="impact-guide">'+nav.join(' · ')+'</p>'+
-    '<details><summary>'+t('Места в источниках')+'</summary>'+proof(n.refs.filter(ref=>!ref.endsWith('#2.14')),false)+
+    readingGuide(ctx,n.slug,entries)+
+    '<details><summary>'+t('Места в источниках')+'</summary>'+proof(n.refs.filter(ref=>!ref.endsWith('#2.14')&&ref!=='s-0099#e-01'),false)+
     (n.refs.includes('s-0009#2.14')?'<p><a href="'+esc(db['s-0009'].url)+'#i45641">'+t('ВСН 64-86 · п. 2.14')+' ↗</a></p>':'')+'</details></section>'
   }).join('')
 }
-export function createImpact(source,esc,lang='ru'){
- const editions=history(source,lang)
+export function createImpact(source,esc,lang='ru',{preview=false}={}){
+ const editions=history(source,lang,{preview})
  const paths=[...Object.keys(sections),...editions.map(releasePath)]
  const make=context(source,esc,editions,lang)
  const {rows,notes,db,t,d}=make(String)
@@ -113,7 +155,8 @@ export function createImpact(source,esc,lang='ru'){
   const terms=x.observations.flatMap(o=>[o.id,o.statement,...o.support.map(k=>k.split('#')[0])]).join(' ')
   push(x.event?'incidents':'practice',[x.title,x.year].filter(Boolean).join(' · '),[x.country,x.industry,f.name,source[x.facility].name,source[x.id].name,...f.places.map(p=>p.place),org,terms].join(' '),x.id,[x.id,...x.observations.map(o=>o.id)])
  }
- for(const r of timeline(db))push('literature',r.year+' · '+r.title,r.value,r.id,[r.id])
+ for(const r of timeline(db))push('literature',r.year+' · '+r.title,[source[r.id].title,r.value,r.limit,...r.support.map(s=>s.split('#')[0])].join(' '),r.id,[r.id])
+ push('works/'+db['w-0006'].slug,referenceText[lang].norm,referenceText[lang].slide+' Полисервис Poliservis 64-86','norm-references',['s-0122'])
  for(const n of notes)push('briefs',n.title+' · PDF',n.refs.join(' '),n.slug)
  for(const c of updates(editions))push(c.page,t('Версия')+' '+c.version+' · '+c.date,c.summary,c.id,[c.id])
  push('biography',db[lang+':note-0012'].title,text(db[lang+':note-0012']),'practice')

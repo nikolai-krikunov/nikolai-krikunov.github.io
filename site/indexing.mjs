@@ -67,7 +67,7 @@ export function metaFor({l,p,t,title,heading,desc,source},personForm){
   'research':x.research,
   'biography':t.name+' · '+t.bio+' · '+x.place
  }
- const headline=source?.identifier==='ГОСТ 12.1.007-76'?
+ const headline=p.startsWith('sources/r-')?form+' · '+t.further:source?.id==='s-0127'?form+' · '+t.sources:source?.identifier==='ГОСТ 12.1.007-76'?
   (l==='ru'?source.identifier+' · '+source.year+' · '+t.brand:form+' · '+source.year+' · '+t.brand):
   byPage[p]||regular
  const summaries={'':x.summary,contact:x.invitation,contribute:guide[l].intro,about:t.about+' · '+t.brand+' · '+t.method1.split(/(?<=。)|(?<=\.) /,1)[0],works:t.works+' · '+x.summary,sources:t.sources+' · '+x.summary,corrections:guide[l].steps[1][1]}

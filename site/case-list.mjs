@@ -75,7 +75,7 @@ function card({db,d,labels,proof,link,esc,attrs,t=s=>s,lang='ru'},row,ui){
   '<details class="case-evidence"><summary>'+ui.details+'</summary>'+
   limits.slice(1).map(v=>'<p class="case-limit">'+limit(v)+'</p>').join('')+
   evidence(first)+(facts?'<ol class="case-facts">'+facts+'</ol>':'')+
-  (event?'<h3>'+esc(site.name)+'</h3>':roles?'<h3>'+ui.roles+'</h3>':'')+
+  (event?'<h3>'+esc([site.name,site.places.length===1?site.places[0].place:''].filter(Boolean).join(' · '))+'</h3>':roles?'<h3>'+ui.roles+'</h3>':'')+
   (roles?'<ul>'+roles+'</ul>':'')+siteNote+(context.length?proof(context):'')+
   '</details>'+(navigation.length?'<p class="case-links">'+navigation.join(' · ')+'</p>':'')+'</article>'
 }

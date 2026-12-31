@@ -75,6 +75,9 @@ export function graph(db){
   const key='brief:'+n.slug
   // Clause 2.14 is an external section of the standard, not a catalogue evidence ID.
   const deps=n.refs.map(ref=>ref==='s-0009#2.14'?'s-0009':ref)
+  if(n.slug==='articles-and-attribution')deps.push('lit-0015','lit-0013','lit-0027','lit-0008','s-0099#e-02','i18n/impact-ui.mjs')
+  if(n.slug==='standards-and-sensor-placement')deps.push('lit-0019','f-0041','i18n/impact-ui.mjs',...languages.map(l=>l+':b-0105'))
+  if(n.slug==='patent-searches')deps.push('lit-0016','lit-0018',...languages.map(l=>l+':note-0011'))
   add(key,n.titles.ru,[...briefFiles,...deps],n)
   return key
  })
@@ -107,6 +110,12 @@ export function graph(db){
   page('biography',[...text.map(b=>b.key),...all(db,'ev').map(e=>e.key),...index])
   page('works',index)
   for(const w of works)page('works/'+w.slug,[w.key,workBlock(db,w.key,l)?.key,...all(db,'ev').filter(e=>e.work===w.key).map(e=>e.key),...w.related])
+  const citations=all(db,'lit').filter(r=>['method','citation','search'].includes(r.role))
+  for(const w of works){
+   const related=citations.filter(r=>r.works.includes(w.id)&&(['w-0005','w-0006'].includes(w.id)?r.role!=='search':r.role==='search'))
+   if(related.length)nodes['/'+l+'/works/'+w.slug+'/'].deps.push(...related.map(r=>r.key),'i18n/impact-ui.mjs',...(l==='ru'?[]:['i18n/impact/'+l+'.json']))
+   if(w.id==='w-0006')nodes['/'+l+'/works/'+w.slug+'/'].deps.push('s-0122#e-01','s-0122#e-02','s-0009')
+  }
   const sources=siteSources(db)
   const related=all(db,'r')
   const media=all(db,'a').filter(a=>!mediaLang(a)||mediaLang(a)===l)
@@ -138,7 +147,7 @@ export function graph(db){
   nodes['/'+l+'/biography/'].deps.push('p-0001','s-0011#e-01','family-note:'+l,'portrait:'+l)
   const open=questions.map(q=>{
    const k=l+':question:'+q.id
-   add(k,'i18n/research.mjs · '+q[l][0],q.refs,[q[l],q.years,q.status,q.refs,q.catalogue])
+   add(k,'i18n/research.mjs · '+q[l][0],[...q.refs,...(q.links||[]).map(x=>x.ref).filter(Boolean)],[q[l],q.years,q.status,q.refs,q.catalogue,...(q.links?[q.links]:[])])
    return k
   })
   page('about',['f-0001','f-0039',group,'software-license'])
@@ -146,6 +155,8 @@ export function graph(db){
   page('contribute',[group])
   page('corrections',[group,'c-0001'])
   page('research',[group,...open])
+  nodes['/'+l+'/sources/s-0127/'].deps.push('i18n/impact-ui.mjs')
+  nodes['/'+l+'/sources/r-1007/'].deps.push(l+':question:tube-tests','i18n/impact-ui.mjs')
   page('people',[group,'names:'+l,...directory,...index])
   for(const p of people){
    const records=p.facts.map(id=>db[id]).filter(Boolean)
@@ -217,9 +228,9 @@ function mediaNav(active){
   lang===active?'**'+name+'**':'['+name+'](media'+(lang==='ru'?'':'-'+lang)+'.md)'
  ).join(' · ')
 }
-export function indexes(db,save=false){
+export function indexes(db,save=false,{preview=false}={}){
  communityDocs(db,save)
- historyDocs(db,save)
+ historyDocs(db,save,{preview})
  const page=(key,title,rows,nav='[Карта задач](../map.md) · [Начало](../../README.md)')=>{
   const file='docs/index/'+key+'.md'
   const data='# '+title+'\n\n'+nav+'\n\n'+rows.join('\n')+'\n'

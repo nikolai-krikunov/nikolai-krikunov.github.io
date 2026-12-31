@@ -102,3 +102,90 @@ export function translator(lang){
  assert(column>=0)
  return key=>{assert(table.has(key),'Missing impact label '+key);return table.get(key)[column]}
 }
+
+// Contextual references on work pages and in the literature index.
+export const referenceText={
+ "ru": {
+  "norm": "Где ссылались на стандарт и указания",
+  "scope": "Эти источники показывают, как специалисты ссылались на коллективные работы. Сама ссылка не доказывает применения конкретного изобретения Крикунова.",
+  "patent": "Ссылки в патентном поиске",
+  "tubes": "ВНИИОТ ВЦСПС испытал в Ленинграде трубки на диэтиламин. ВНИИТБХП подготовил документацию на трубки для бутилацетата и хлора.",
+  "slide": "В презентации НПФ «Полисервис» под схемой размещения сигнализаторов оксида углерода на автостоянке приведена ссылка на ВСН 64-86. На схеме говорится о датчиках, а пункт 2.14 указаний различает датчики и пробоотборные устройства.",
+  "amendment": "Изменение № 2 к ГОСТ 12.1.007-76",
+  "field56": "Что именно указано в поле 56",
+  "indexNote": "Отметки 249 и 359–360 относятся к поисковому индексу РГБ. Сканы этих страниц не проверены. В двух версиях списка литературы Яковлева одна и та же статья получила разные номера.",
+  "standardNote": "В разделе 14.8 монографии авторы сослались на ГОСТ. Номер 170 указывает на место в поисковом индексе РГБ. Полная страница не проверена.",
+  "compare": "Сопоставить две записи",
+  "otherGOST": "Где ещё приведён ГОСТ",
+  "amendmentShort": "Изменение № 2",
+  "indexBackup": "Старая ссылка на выпуск 1982 года в PDF недоступна. Открыть запись № 135703 в «Летописи»"
+ },
+ "en": {
+  "norm": "References to the standard and the guidelines",
+  "scope": "These sources cite collective works. A citation alone does not show that a particular invention by Krikunov was used.",
+  "patent": "Patent search citations",
+  "tubes": "ВНИИОТ ВЦСПС tested tubes for diethylamine in Leningrad. VNIITBKhP prepared documentation for butyl acetate and chlorine tubes.",
+  "slide": "A presentation by Poliservis cites VSN 64-86 below a diagram showing the placement of carbon monoxide alarms in a car park. The diagram refers to sensors, while clause 2.14 of the guidelines distinguishes sensors from sampling devices.",
+  "amendment": "Amendment No. 2 to GOST 12.1.007-76",
+  "tubeNote": "The authors, who co-wrote the 1982 article with Krikunov, describe the work of two institutes. In Leningrad the trade unions’ occupational safety institute (ВНИИОТ ВЦСПС) developed detector tubes for several substances, including diethylamine, and conducted state acceptance tests on them. VNIITBKhP prepared technical documentation for such tests on tubes for butyl acetate and chlorine. The article also mentions the UG-2 and GKh-4.",
+  "tubeLimit": "This page does not establish the composition of the indicator material tested in Leningrad or a link to inventor’s certificate No. 593140.",
+  "field56": "What field 56 lists",
+  "indexNote": "The numbers 249 and 359–360 refer to positions in the Russian State Library search index. The page scans were not checked. The same article has different numbers in two versions of Yakovlev’s bibliography.",
+  "standardNote": "The authors cite GOST in section 14.8 of the monograph. The number 170 is a location in the Russian State Library search index. The full page was not checked.",
+  "compare": "Compare the two entries",
+  "otherGOST": "Other references to GOST",
+  "amendmentShort": "Amendment No. 2",
+  "indexBackup": "The original link in the PDF to the 1982 issue is unavailable. Open index entry No. 135703"
+ },
+ "de": {
+  "norm": "Verweise auf die Norm und die Richtlinien",
+  "scope": "Diese Quellen verweisen auf Gemeinschaftsarbeiten. Ein Verweis allein belegt keinen Einsatz einer bestimmten Erfindung Krikunows.",
+  "patent": "Zitate in Patentrecherchen",
+  "tubes": "ВНИИОТ ВЦСПС prüfte in Leningrad Röhrchen für Diethylamin. ВНИИТБХП erstellte Unterlagen für Röhrchen für Butylacetat und Chlor.",
+  "slide": "Eine Präsentation von Poliservis verweist unter einer Skizze zur Anordnung von Kohlenmonoxidwarngeräten auf einem Parkplatz auf WSN 64-86. Die Skizze spricht von Sensoren, während Ziffer 2.14 der Richtlinien zwischen Sensoren und Probenahmeeinrichtungen unterscheidet.",
+  "amendment": "Änderung Nr. 2 zu GOST 12.1.007-76",
+  "tubeNote": "Die beiden Mitautoren Krikunows von 1982 beschreiben die Arbeit zweier Institute. Das Arbeitsschutzinstitut der Gewerkschaften (ВНИИОТ ВЦСПС) entwickelte in Leningrad Prüfröhrchen unter anderem für Diethylamin und führte staatliche Abnahmeprüfungen durch. Das ВНИИТБХП erstellte die technischen Unterlagen für solche Prüfungen an Röhrchen für Butylacetat und Chlor. Der Aufsatz erwähnt auch die Geräte УГ-2 und ГХ-4.",
+  "tubeLimit": "Aus dieser Seite gehen weder die Zusammensetzung der in Leningrad geprüften Indikatormasse noch ein Bezug zum Urheberschein Nr. 593140 hervor.",
+  "field56": "Was in Feld 56 steht",
+  "indexNote": "249 und 359–360 sind Fundstellen im Suchindex der Russischen Staatsbibliothek. Die Scans dieser Seiten wurden nicht geprüft. In zwei Fassungen von Jakowlews Literaturverzeichnis hat derselbe Aufsatz unterschiedliche Nummern.",
+  "standardNote": "In Abschnitt 14.8 der Monografie verweisen die Autoren auf die GOST-Norm. Die Zahl 170 bezeichnet eine Fundstelle im Suchindex der Russischen Staatsbibliothek. Die vollständige Seite wurde nicht geprüft.",
+  "compare": "Beide Einträge vergleichen",
+  "otherGOST": "Weitere Verweise auf die GOST-Norm",
+  "amendmentShort": "Änderung Nr. 2",
+  "indexBackup": "Der ursprüngliche Link in der PDF-Datei zur Ausgabe von 1982 ist nicht erreichbar. Eintrag Nr. 135703 öffnen"
+ },
+ "es": {
+  "norm": "Referencias a la norma y las directrices",
+  "scope": "Estas fuentes citan trabajos colectivos. Una cita por sí sola no demuestra el uso de una invención concreta de Krikunov.",
+  "patent": "Citas en informes de búsqueda de patentes",
+  "tubes": "En Leningrado, ВНИИОТ ВЦСПС ensayó tubos para dietilamina. ВНИИТБХП preparó la documentación de los tubos para acetato de butilo y cloro.",
+  "slide": "Una presentación de Poliservis cita las VSN 64-86 al pie de un esquema de distribución de alarmas de monóxido de carbono en un aparcamiento. El esquema habla de sensores y el apartado 2.14 de las directrices distingue entre sensores y dispositivos de toma de muestras.",
+  "amendment": "Modificación n.º 2 de la norma GOST 12.1.007-76",
+  "tubeNote": "Los dos coautores de Krikunov en el artículo de 1982 describen el trabajo de dos institutos. En Leningrado, el instituto sindical de seguridad laboral (ВНИИОТ ВЦСПС) desarrolló tubos para detectar varias sustancias, entre ellas la dietilamina, y realizó las pruebas estatales de aceptación. El ВНИИТБХП preparó la documentación técnica para esas pruebas en tubos para acetato de butilo y cloro. El artículo también menciona los equipos УГ-2 y ГХ-4.",
+  "tubeLimit": "Esta página no permite determinar la composición del material indicador ensayado en Leningrado ni establecer un vínculo con el certificado de inventor n.º 593140.",
+  "field56": "Qué figura en el campo 56",
+  "indexNote": "Los números 249 y 359–360 indican posiciones en el índice de búsqueda de la Biblioteca Estatal de Rusia. No se cotejaron las páginas escaneadas. El mismo artículo lleva números distintos en dos versiones de la bibliografía de Yákovlev.",
+  "standardNote": "Los autores citan la norma GOST en el apartado 14.8 de la monografía. El número 170 indica una posición en el índice de búsqueda de la Biblioteca Estatal de Rusia. No se cotejó la página completa.",
+  "compare": "Comparar las dos entradas",
+  "otherGOST": "Otras referencias a la norma GOST",
+  "amendmentShort": "Modificación n.º 2",
+  "indexBackup": "El enlace del PDF al número de 1982 ya no está disponible. Abrir la entrada n.º 135703"
+ },
+ "ja": {
+  "norm": "規格と指針の引用例",
+  "scope": "これらの資料は共同で作成された文書を引用しています。引用だけでは、クリクノフの特定の発明が使われたとは確認できません。",
+  "patent": "特許調査報告書での引用",
+  "tubes": "ВНИИОТ ВЦСПСがレニングラードでジエチルアミン用検知管を試験した。ВНИИТБХПは酢酸ブチル用と塩素用の検知管の技術文書を作成した。",
+  "slide": "ポリセルヴィス社のプレゼンテーション資料では、駐車場の一酸化炭素警報器の配置図の下にVSN 64-86を引用している。図ではセンサーと表記しているが、指針の第2.14項ではセンサーと試料採取装置を区別している。",
+  "amendment": "GOST 12.1.007-76の第2次改正",
+  "tubeNote": "1982年にクリクノフと論文を共著した2人は、二つの研究所の仕事を紹介している。レニングラードの労働組合の労働安全研究所（ВНИИОТ ВЦСПС）は、ジエチルアミンなどの検知管を開発し、国の受入試験を実施した。ВНИИТБХПは酢酸ブチル用と塩素用の検知管について、同試験の技術文書を作成した。論文にはУГ-2とГХ-4も登場する。",
+  "tubeLimit": "このページからはレニングラードで試験した検知剤の組成や発明者証第593140号との関連は確認できない。",
+  "field56": "第56欄の記載内容",
+  "indexNote": "249と359–360はロシア国立図書館の検索索引上の位置を示します。該当ページの画像は未確認です。ヤコヴレフの参考文献一覧には二つの版があり、同じ論文に異なる番号が付いています。",
+  "standardNote": "著者らは専門書の第14.8節でGOST規格を引用しています。170はロシア国立図書館の検索索引上の位置を示します。該当ページ全体は未確認です。",
+  "compare": "二つの記載を比較",
+  "otherGOST": "GOST規格の他の引用例",
+  "amendmentShort": "第2次改正",
+  "indexBackup": "PDFに掲載された1982年の号へのリンクは現在利用できません。索引の第135703号を開く"
+ }
+}

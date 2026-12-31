@@ -2,7 +2,7 @@ import {featuredCorrection} from '../tools/releases.mjs'
 import {community} from '../i18n/community.mjs'
 import {questions} from '../i18n/research.mjs'
 import {locator} from '../tools/model.mjs'
-import {channels} from '../tools/community.mjs'
+import {channels,questionLinks} from '../tools/community.mjs'
 import {guide} from '../i18n/contribution-guide.mjs'
 import {discoveryText} from '../i18n/discovery.mjs'
 
@@ -64,10 +64,11 @@ export function contributions(ctx){
     const label=s.year+' · '+(locator(db,ref)?.locator||s.locator)
     return '<span lang="ru">'+sourceLink(ref,label)+'</span>'
    })
+   for(const {url,label} of questionLinks(db,q))evidence.push(external(url,label))
    if(q.catalogue)evidence.push(external(q.catalogue.url,q.catalogue.label),external(q.catalogue.index,t.filmIndex))
    const sources=evidence.length?'<p class="detail">'+esc(c.evidence)+' · '+evidence.join(' · ')+'</p>':''
    return section(q.id,q[l][0],'<p class="detail">'+esc([q.years,c[q.status]].filter(Boolean).join(' · '))+'</p>'+para(q[l][1])+sources+
-    '<p class="actions">'+requestLink({...ctx,p:'research#'+q.id},['photos','albums','institute','film','intab','formaldehyde','applications'].includes(q.id)?'document':'memory',c.respond)+'</p>')
+    '<p class="actions">'+requestLink({...ctx,p:'research#'+q.id},['photos','albums','institute','film','intab','formaldehyde','applications','battery','gost-005','tube-tests'].includes(q.id)?'document':'memory',c.respond)+'</p>')
   }).join('')
   return {main,title:c.research,heading,desc:c.intro,aside:'<h2>'+esc(c.help)+'</h2>'+para(c.by)+'<p>'+family+'</p>'}
  }

@@ -274,8 +274,8 @@ export function validate(db){
   }
  }
  validateResearch(db)
- validateReleases(db,{preview:true})
  assert(db['f-0023']?.support.some(s=>s.startsWith('s-0007#'))&& !db['f-0023'].support.some(s=>s.startsWith('s-0008#')),'Состав разработчиков подтверждает издание 1999 года')
+ validateReleases(db,{preview:true})
  assert(db['f-0001']?.support.some(s=>s.startsWith('s-0001#')),'Имя требует поля 72')
  assert(all(db,'w').length>=6&&db['ru:b-0001'],'Неполный корпус')
 }

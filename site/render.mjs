@@ -13,7 +13,8 @@ import {contributions,invitation,requestLink,emailPage} from './community.mjs'
 import {discovery,channels,projectSegment,publication} from '../tools/community.mjs'
 import {community} from '../i18n/community.mjs'
 import {questions} from '../i18n/research.mjs'
-import {bioImpact,bioReading,createImpact,impactPage,recent} from './impact.mjs'
+import {referenceText} from '../i18n/impact-ui.mjs'
+import {workReferences,bioImpact,bioReading,createImpact,impactPage,recent} from './impact.mjs'
 import {pdfs} from './impact-data.mjs'
 import {assertApproved} from './impact-approval.mjs'
 import {literaturePreview} from './literature.mjs'
@@ -63,6 +64,7 @@ function makePage(db,l,p,locales,cfg){
  const c=community[l],settings=cfg.settings||publication,x=discoveryText[l]
  const localSourceTitle=s=>{
   if(l==='ru')return s.identifier==='ГОСТ 12.1.007-76'?s.title+' · '+s.year:s.title
+  if(s.id==='s-0127')return referenceText[l].amendment
   const caption=translation(s)?.caption
   if(caption)return caption
   const slug=({'s-0001':'su593140','s-0002':'su593140','s-0003':'su276492','s-0004':'su276492','s-0009':'vsn'})[s.id]
@@ -185,6 +187,7 @@ function makePage(db,l,p,locales,cfg){
   const ppl=`<h3>${group}</h3><p lang="ru">${credits(w.authors)}${cite(w.authors)}</p>`
   const lead=w.slug==='vsn'?`<h3>${t.lead}</h3><p lang="ru">${credits(['f-0031'])}${cite(['f-0031'])}</p>`:''
   main+=section('roles',t.roles,ppl+lead)
+  if(research)main+=workReferences(research,w.id,section)
   main+=section('dates',t.dates,timeline(w))
   if(w.related.length)main+=section('related',t.links,'<ul>'+items(w.related,id=>'<li>'+workLink(db[id])+'</li>')+'</ul>')
   main+=resultList()
@@ -201,8 +204,10 @@ function makePage(db,l,p,locales,cfg){
   const s=db[p.split('/')[1]]
   const local=translation(s),r=local?reading(local):s
   title=local?.caption||s.title;heading=t.further+' · '+s.id
-  desc=local?r.note:s.edition+' · '+s.locator
-  main='<p class="intro">'+t.background+'</p><div lang="'+(local?l:'ru')+'"><p>'+esc(local?.credit||s.author+' · '+s.edition)+'</p><p>'+esc(local?.pages||s.locator)+'</p><p>'+esc(r.note)+'</p><p>'+esc(r.limit)+'</p></div><p>'+external(s.url,t.open)+'</p>'
+  const tubes=s.id==='r-1007'?questions.find(q=>q.id==='tube-tests')[l]:null
+  desc=tubes?referenceText[l].tubes:local?r.note:[s.author,s.edition,s.locator].join(' · ')
+  main='<p class="intro">'+t.background+'</p><div lang="'+(local?l:'ru')+'"><p>'+esc(local?.credit||s.author+' · '+s.edition)+'</p><p>'+esc(local?.pages||s.locator)+'</p><p>'+esc(tubes&&local?referenceText[l].tubeNote:r.note)+'</p><p>'+esc(r.limit+(tubes&&local?' '+referenceText[l].tubeLimit:''))+'</p></div><p>'+external(s.url,t.open)+'</p>'
+  if(tubes)main+='<p><a href="'+esc(href('research')+'#tube-tests')+'">'+esc(tubes[0])+'</a></p>'
   if(copies[s.id])main+=section('copies',t.copies,documents(s))
   aside='<h2>'+t.further+'</h2><p>'+link('sources',t.sources)+'</p><p>'+t.verified+' · '+iso(s.checked,l)+'</p>'
  }else if(p.startsWith('sources/')){
@@ -249,7 +254,7 @@ function makePage(db,l,p,locales,cfg){
  const person=p.startsWith('people/')?db[p.split('/')[1]]:null
  const form=person&&l!=='ru'?personForms(person,l)[0]:''
  const {headline,summary}=metaFor({l,p,t,title,heading,desc,source:p.startsWith('sources/')?db[p.split('/')[1]]:null},form)
- const about=person?{'@type':'Person','@id':absolute('ru/'+p+'/#person'),name:person.name,alternateName:unique(person.aliases.map(a=>a.text))}:
+ const about=p.startsWith('sources/r-')||p==='sources/s-0127'?{'@type':'CreativeWork',name:title,url:db[p.split('/')[1]].url}:person?{'@type':'Person','@id':absolute('ru/'+p+'/#person'),name:person.name,alternateName:unique(person.aliases.map(a=>a.text))}:
   {'@type':'Person','@id':absolute('ru/biography/#person'),name:t.name,alternateName:unique([db['p-0001'].name,...db['p-0001'].aliases.map(a=>a.text),...locales.map(k=>ui(k).name)]).filter(n=>n!==t.name)}
  const ld={'@context':'https://schema.org','@type':article?'Article':'WebPage',name:form||title,url:canonical,inLanguage:l,about,...(article?{headline:title}:{}),isPartOf:{'@type':'WebSite','@id':absolute('#site'),url:absolute(''),name:t.name+' · '+t.archive}}
  let photo=''
@@ -328,7 +333,7 @@ function searchData(db,l,href,locales,localSourceTitle,translation){
   index.push({route:'works/'+w.slug,label:b.title,href:href('works/'+w.slug),exact:workIdentifiers(w),words:[w.title,w.slug,names,across(k=>workBlock(db,w.id,k).title),b.body.replace(/\[@.*?\]|\{\{.*?\}\}/g,''),...people].join(' ')})
  }
  for(const s of [...siteSources(db),...all(db,'r')]){
-  index.push({route:'sources/'+s.id,label:localSourceTitle(s),href:href('sources/'+s.id),words:[s.title,s.identifier,s.year,s.publisher||s.edition,s.author,translation(s)?.credit].join(' ')})
+  index.push({route:'sources/'+s.id,label:localSourceTitle(s),href:href('sources/'+s.id),exact:[s.id],words:[s.title,s.identifier,s.year,s.publisher||s.edition,s.author,translation(s)?.credit].join(' ')})
  }
  return index
 }
@@ -356,7 +361,7 @@ export function build(db,output='dist',cfg={origin:'https://preview.invalid',bas
    assert(!cfg.impact&&!cfg.literature&&!cfg.localBio&&locales.length===languages.length)
    assertApproved(db)
   }
-  cfg={...cfg,research:Object.fromEntries(locales.map(l=>[l,createImpact(db,esc,l)]))}
+  cfg={...cfg,research:Object.fromEntries(locales.map(l=>[l,createImpact(db,esc,l,{preview:cfg.impact===true})]))}
   for(const l of locales)for(const name of cfg.research[l].paths)pages.push([l,name])
  }
  const rendered=pages.map(([l,p])=>makePage(db,l,p,locales,cfg))

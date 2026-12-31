@@ -136,6 +136,22 @@ dialog input{width:100%;padding:.7rem;border:1px solid #667e88;background:white;
 .invitation h2{margin-bottom:.55em}
 .detail,.actions,.letter,.levels dt{font:500 .94rem/1.55 var(--sans)}
 .detail{color:var(--mute);font-variant-numeric:tabular-nums}
+.joint-works{width:100%;border-collapse:collapse;table-layout:fixed;margin:1.4rem 0 .7rem;font:1rem/1.55 var(--sans)}
+.joint-works caption{text-align:start;color:var(--ink);font-weight:600;padding-bottom:.7rem}
+.joint-works :is(th,td){padding:.72rem .45rem;text-align:start;vertical-align:top;border-bottom:1px solid var(--rule)}
+.joint-works thead{background:var(--light);font-size:.92rem}
+.joint-works th:first-child{width:32%}
+.joint-works tbody th{font-weight:500;font-size:.93rem}
+.joint-works td div+div{margin-top:.5rem}
+.joint-works :is(time,small),.joint-links{display:block;color:var(--mute);font-size:.87em;margin-block:.1rem}
+.joint-works td a{display:inline-block;max-width:100%}
+#by-name .sources{margin-top:1.2rem}
+@media(max-width:33rem){
+ .joint-works{font-size:.94rem}
+ .joint-works th:first-child{width:39%}
+ .joint-works :is(th,td){padding-inline:.18rem}
+ .joint-works tbody th{font-size:.86rem}
+}
 .actions{display:flex;gap:.45rem 1.35rem;flex-wrap:wrap;align-items:center;margin-top:.85rem}
 .actions a{padding-block:.2rem}
 .levels dt{color:var(--blue);font-weight:650;margin:.9rem 0 .15rem}

@@ -50,7 +50,8 @@ if(cmd==='impact'){
   stamp(db,args)
   console.log(args.length,'блоков привязано к версии текста. Одобрение для публикации не выдавалось.')
  }else{
-  indexes(db,cmd==='index')
+  const local=['check','index','snapshot'].includes(cmd)||(cmd==='build'&&args.includes('--impact-preview'))
+  indexes(db,cmd==='index',{preview:local})
   if(cmd!=='index')checkDocs()
   const g=graph(db),status=readiness(db)
   const counts=Object.fromEntries(['w','s','r','p','ev','f','b','a',...researchTypes,'rel'].map(t=>[t,all(db,t).length]))
